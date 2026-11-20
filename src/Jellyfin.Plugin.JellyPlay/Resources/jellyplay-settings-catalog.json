@@ -4759,6 +4759,15 @@
         },
         {
             "ns": "prefs",
+            "key": "auto_arm_from_arr",
+            "label": "Auto Arm From Arr",
+            "description": "",
+            "group": "Downloads",
+            "valueType": "boolean",
+            "defaultValue": false
+        },
+        {
+            "ns": "prefs",
             "key": "max_download_storage_gb",
             "label": "Max Download Storage Gb",
             "description": "",
