@@ -2117,6 +2117,15 @@
         },
         {
             "ns": "prefs",
+            "key": "video_playback_diagnostics",
+            "label": "Playback Diagnostics",
+            "description": "Show real-time network throughput and buffering telemetry",
+            "group": "Video player",
+            "valueType": "boolean",
+            "defaultValue": false
+        },
+        {
+            "ns": "prefs",
             "key": "video_default_orientation",
             "label": "Screen Orientation",
             "description": "Default screen orientation during video playback",
