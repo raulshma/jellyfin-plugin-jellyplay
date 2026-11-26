@@ -3,6 +3,9 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.JellyPlay.Configuration;
+// MailKit 5.0: the Send/SendAsync(MimeMessage) overloads moved to extension
+// methods in this namespace (the instance methods now take ISendRequest).
+using MailKit;
 using MailKit.Security;
 using MediaBrowser.Controller.Library;
 using Microsoft.Extensions.Logging;

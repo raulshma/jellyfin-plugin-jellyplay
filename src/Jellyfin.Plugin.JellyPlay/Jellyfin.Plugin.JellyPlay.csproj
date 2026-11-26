@@ -17,14 +17,14 @@
     <PackageReference Include="Jellyfin.Controller" Version="10.11.*-*" ExcludeAssets="runtime" />
     <PackageReference Include="Jellyfin.Model" Version="10.11.*-*" ExcludeAssets="runtime" />
     <!-- Host-provided at runtime (stripped from the artifact by build.sh); compile-only for the camelCase output formatter -->
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" ExcludeAssets="runtime" />
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
-    <!-- GHSA-2m69-gcr7-jv3q: pin the transitive native sqlite above the vulnerable 2.1.11 -->
-    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.12" />
-    <PackageReference Include="YamlDotNet" Version="16.2.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+    <!-- GHSA-2m69-gcr7-jv3q: pin the transitive native sqlite above the vulnerable 2.1.11 — rides the SQLitePCLRaw 3.x line Microsoft.Data.Sqlite 11 pairs with -->
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
+    <PackageReference Include="YamlDotNet" Version="18.1.0" />
     <!-- SMTP for the newsletter; System.Net.Mail.SmtpClient is deprecated. Not host-provided: build.sh must ship these DLLs. -->
-    <PackageReference Include="MailKit" Version="4.18.1" />
-    <PackageReference Include="MimeKit" Version="4.18.1" />
+    <PackageReference Include="MailKit" Version="5.0.0" />
+    <PackageReference Include="MimeKit" Version="5.0.0" />
   </ItemGroup>
 
   <ItemGroup>
