@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/raulshma/jellyfin-plugin-jellyplay/main/images/plugin.png",
     "versions": [
       {
+        "version": "0.11.16.0",
+        "changelog": "https://github.com/raulshma/jellyfin-plugin-jellyplay/releases/tag/v0.11.16.0",
+        "targetAbi": "10.11.11.0",
+        "sourceUrl": "https://github.com/raulshma/jellyfin-plugin-jellyplay/releases/download/v0.11.16.0/Jellyfin.Plugin.JellyPlay.zip",
+        "timestamp": "2026-11-30T09:24:05Z",
+        "checksum": "a7b3d4af79a5e2ef9b1223a02815dd0f"
+      },
+      {
         "version": "0.11.8.0",
         "changelog": "https://github.com/raulshma/jellyfin-plugin-jellyplay/releases/tag/v0.11.8.0",
         "targetAbi": "10.11.11.0",
