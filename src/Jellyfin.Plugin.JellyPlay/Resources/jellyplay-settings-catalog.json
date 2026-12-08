@@ -2121,6 +2121,71 @@
         },
         {
             "ns": "prefs",
+            "key": "video_pip_button_enabled",
+            "label": "Picture-in-Picture Button",
+            "description": "Show the floating Picture-in-Picture button in the player header",
+            "group": "Video player",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "video_jump_back_button_enabled",
+            "label": "Jump Back Button",
+            "description": "Show a quick button to jump back to your previous seek position",
+            "group": "Video player",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "desktop_auto_pip_on_focus_loss",
+            "label": "Auto Mini-Player on Focus Loss",
+            "description": "Open the floating Picture-in-Picture window automatically when switching away or minimizing",
+            "group": "Video player",
+            "valueType": "boolean",
+            "defaultValue": false
+        },
+        {
+            "ns": "prefs",
+            "key": "pause_details_delay_seconds",
+            "label": "Pause Details Delay",
+            "description": "Delay in seconds before showing pause details",
+            "group": "Video player",
+            "valueType": "number",
+            "defaultValue": 0,
+            "min": 0.0,
+            "max": 60.0
+        },
+        {
+            "ns": "prefs",
+            "key": "pause_details_tap_to_resume",
+            "label": "Tap Pause Details to Resume",
+            "description": "Tap the pause details overlay to resume playback",
+            "group": "Video player",
+            "valueType": "boolean",
+            "defaultValue": false
+        },
+        {
+            "ns": "prefs",
+            "key": "player_osd_ratings_enabled",
+            "label": "Show Ratings in Player OSD",
+            "description": "Show age rating and scores in the video player header",
+            "group": "Video player",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "playback_advisory_card_enabled",
+            "label": "Playback Advisory Card",
+            "description": "5-second parental rating and content advisory banner on start",
+            "group": "Video player",
+            "valueType": "boolean",
+            "defaultValue": false
+        },
+        {
+            "ns": "prefs",
             "key": "video_playback_diagnostics",
             "label": "Playback Diagnostics",
             "description": "Show real-time network throughput and buffering telemetry",
@@ -4653,6 +4718,22 @@
             "group": "Library",
             "valueType": "boolean",
             "defaultValue": false
+        },
+        {
+            "ns": "prefs",
+            "key": "random_picker_config",
+            "label": "Random Picker Config",
+            "description": "",
+            "group": "Library",
+            "valueType": "string"
+        },
+        {
+            "ns": "prefs",
+            "key": "elsewhere_config",
+            "label": "Elsewhere Config",
+            "description": "",
+            "group": "Library",
+            "valueType": "string"
         },
         {
             "ns": "prefs",
