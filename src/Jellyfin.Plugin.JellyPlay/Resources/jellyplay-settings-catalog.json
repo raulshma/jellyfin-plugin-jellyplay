@@ -4737,6 +4737,14 @@
         },
         {
             "ns": "prefs",
+            "key": "calendar_config",
+            "label": "Calendar Config",
+            "description": "",
+            "group": "Library",
+            "valueType": "string"
+        },
+        {
+            "ns": "prefs",
             "key": "wifi_only_downloads",
             "label": "Wifi Only Downloads",
             "description": "",
