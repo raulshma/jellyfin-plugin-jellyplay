@@ -17,6 +17,9 @@ public sealed record RatingEntry(string Source, double? Score, int? Votes, strin
 
 public sealed record RatingsResult(string ImdbId, IReadOnlyList<RatingEntry> Ratings);
 
+/// <summary>MDBList account quota snapshot (daily limit + remaining + reset unix-seconds).</summary>
+public sealed record MdbAccountStatus(int RateLimit, int RateLimitRemaining, long? RateLimitResetUnixSeconds);
+
 public sealed record EpisodeRatingsResult(
     string? ImdbId,
     double? TmdbScore,
@@ -107,6 +110,60 @@ public sealed class MdbListService
         }
 
         _cache.Invalidate(CacheKeys.MdbFind(imdbId));
+    }
+
+    /// <summary>
+    /// Cache-only read (never fetches): the fresh cached ratings for one
+    /// IMDb id, or null. The sync task reads through this so it spends no
+    /// API quota of its own.
+    /// </summary>
+    public async Task<RatingsResult?> GetCachedRatings(string imdbId)
+    {
+        if (string.IsNullOrEmpty(imdbId))
+        {
+            return null;
+        }
+
+        var probe = await _cache.TryGetAsync<RatingsResult>(
+            CacheKeys.MdbFind(imdbId), null, TtlPolicy.Ratings(TtlHours), TimeSpan.FromHours(2));
+        return probe.Kind == Cache.CacheProbeKind.Hit ? probe.Value : null;
+    }
+
+    /// <summary>
+    /// Live account quota from MDBList's user endpoint (the keyinfo call does
+    /// not count against the rate limit), or null when unconfigured/down.
+    /// </summary>
+    public async Task<MdbAccountStatus?> GetAccountStatusAsync()
+    {
+        var raw = await GetKeyInfo();
+        return ParseAccountStatus(raw);
+    }
+
+    /// <summary>Pure parse of the MDBList user payload (rate_limit / rate_limit_remaining / reset).</summary>
+    public static MdbAccountStatus? ParseAccountStatus(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            int? ReadInt(string name)
+                => root.TryGetProperty(name, out var el) && el.TryGetInt32(out var v) ? v : null;
+            long? ReadLong(string name)
+                => root.TryGetProperty(name, out var el) && el.TryGetInt64(out var v) ? v : null;
+            return new MdbAccountStatus(
+                ReadInt("rate_limit") ?? 0,
+                ReadInt("rate_limit_remaining") ?? 0,
+                ReadLong("rate_limit_reset"));
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     private int TtlHours => _config().CacheTtlHours;

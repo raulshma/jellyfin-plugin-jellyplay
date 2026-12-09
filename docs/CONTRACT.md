@@ -691,6 +691,26 @@ GET jellyplay/tmdb/nextEpisode?tmdbId=     → { name?, airDate? }
 GET jellyplay/imdb/charts                  → { chart: "top250", entries: [{rank, title, year?, imdbId?, rating?}], fetchedAt }
 ```
 
+MDBList multi-scale + sync (Wave 4.2, scheduled tasks only — no new
+routes): `MdblistRatingsFetchTask` warms the per-IMDb cache for library
+titles and stops spending once the account's remaining quota would fall to
+`Ratings.MdblistFetchReserveRequests` (read live from the MDBList user
+endpoint, which does not itself count against quota). `MdblistRatingsSyncTask`
+then copies cached scores into Jellyfin's `CommunityRating` (0–10) and
+`CriticRating` (0–100) from the configured primary/fallback sources
+(`MdblistCommunitySource`/`MdblistCriticSource`, source aliases folded —
+tomatoes ≡ rottentomatoes ≡ rtcritics, Roger Ebert on its native /4 scale);
+by default it only fills empty fields, and `MdblistSyncOverwriteExisting`
+turns it into a full mirror. Sync is off unless `MdblistSyncEnabled`.
+Clients render the native-scale values through their own per-source scale
+preferences (`media_tag_config`). Two further daily tasks mirror metadata
+tags the clients render as clickable synced-tag chips:
+`ArrTagsSyncTask` (`TagSync.ArrTagsEnabled`, default off) writes
+`JE Arr Tag: <label>` from bridged Sonarr/Radarr tag lists (tvdb/tmdb
+matched, stale synced tags cleaned when `ArrTagsClearOld`), and
+`AudioLanguageTagsSyncTask` (`TagSync.AudioLanguageTagsEnabled`, default
+off) writes `JE Language: <name>` from the tag-cache audio languages.
+
 ## OMDb awards (`omdb-awards`)
 
 ```

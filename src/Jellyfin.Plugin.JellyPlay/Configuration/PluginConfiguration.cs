@@ -40,6 +40,8 @@ public class PluginConfiguration : BasePluginConfiguration
     public AutomationsConfig Automations { get; set; } = new();
 
     public MediaTagsConfig MediaTags { get; set; } = new();
+
+    public TagSyncConfig TagSync { get; set; } = new();
 }
 
 public class EventsConfig
@@ -111,6 +113,25 @@ public class RatingsConfig
     public bool EnableImdbCharts { get; set; } = true;
 
     public int CacheTtlHours { get; set; } = 24;
+
+    /// <summary>Quota floor the daily MDBList fetch task never spends past (requests kept in reserve).</summary>
+    public int MdblistFetchReserveRequests { get; set; } = 100;
+
+    /// <summary>Master switch for writing MDBList-sourced ratings into Jellyfin's Community/Critic fields (off by default — it edits library metadata).</summary>
+    public bool MdblistSyncEnabled { get; set; }
+
+    /// <summary>When on, sync overwrites existing Community/Critic ratings; when off it only fills empty ones (the overwrite guard).</summary>
+    public bool MdblistSyncOverwriteExisting { get; set; }
+
+    /// <summary>MDBList source feeding CommunityRating (normalized to 0–10), e.g. tmdb | imdb.</summary>
+    public string MdblistCommunitySource { get; set; } = "tmdb";
+
+    public string MdblistCommunityFallbackSource { get; set; } = "imdb";
+
+    /// <summary>MDBList source feeding CriticRating (normalized to 0–100), e.g. tomatoes | metacritic.</summary>
+    public string MdblistCriticSource { get; set; } = "tomatoes";
+
+    public string MdblistCriticFallbackSource { get; set; } = "metacritic";
 }
 
 public class RowsConfig
@@ -495,4 +516,26 @@ public class MediaTagsConfig
     /// rules honored. Empty/invalid JSON = no custom rules.
     /// </summary>
     public string CustomRulesJson { get; set; } = "[]";
+}
+
+/// <summary>
+/// Metadata tag sync (Wave 4.2): scheduled tasks that mirror *arr tags and
+/// audio languages into Jellyfin item tags (`JE Arr Tag: …`,
+/// `JE Language: …`) so clients render them as clickable synced-tag chips.
+/// Both syncs default OFF — they edit library metadata.
+/// </summary>
+public class TagSyncConfig
+{
+    public bool ArrTagsEnabled { get; set; }
+
+    /// <summary>Prefix marking arr-synced tags (also the stale-cleanup scope when clearing).</summary>
+    public string ArrTagsPrefix { get; set; } = "JE Arr Tag: ";
+
+    /// <summary>Remove previously synced arr tags that no longer exist upstream.</summary>
+    public bool ArrTagsClearOld { get; set; } = true;
+
+    public bool AudioLanguageTagsEnabled { get; set; }
+
+    /// <summary>Prefix marking audio-language-synced tags.</summary>
+    public string AudioLanguageTagPrefix { get; set; } = "JE Language: ";
 }
