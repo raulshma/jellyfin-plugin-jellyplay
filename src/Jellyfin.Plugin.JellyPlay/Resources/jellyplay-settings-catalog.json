@@ -405,6 +405,43 @@
         },
         {
             "ns": "prefs",
+            "key": "colored_ratings_enabled",
+            "label": "Colored Rating Pills",
+            "description": "Color age-rating pills by their classification board on details and in the player",
+            "group": "Appearance",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "daily_theme_rotation_enabled",
+            "label": "Daily Theme Rotation",
+            "description": "Switch to a different theme style every day",
+            "group": "Appearance",
+            "valueType": "boolean",
+            "defaultValue": false
+        },
+        {
+            "ns": "prefs",
+            "key": "icon_style",
+            "label": "Icon Style",
+            "description": "Glyph set for tags, badges, detail chips and activity icons",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "LUCIDE",
+            "options": [
+                "LUCIDE",
+                "MATERIAL",
+                "EMOJI"
+            ],
+            "optionLabels": [
+                "Lucide",
+                "Material",
+                "Emoji"
+            ]
+        },
+        {
+            "ns": "prefs",
             "key": "show_advanced_settings",
             "label": "Show Advanced Settings",
             "description": "",
