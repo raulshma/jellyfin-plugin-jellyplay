@@ -26,7 +26,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     public const string BaseProfile = "";
 
     /// <summary>The schema version produced by this build's DDL + migrations.</summary>
-    public const int CurrentSchemaVersion = 10;
+    public const int CurrentSchemaVersion = 11;
 
     private const string SettingsTable = "settings";
     private const string ChangeLogTable = "change_log";
@@ -46,6 +46,9 @@ public sealed partial class JellyPlayDatabase : IDisposable
     private const string SnapshotsTable = "user_snapshots";
     private const string ArrServersTable = "arr_servers";
     private const string ArrPathMappingsTable = "arr_path_mappings";
+    private const string SpoilerGuardTable = "spoiler_guard";
+    private const string SpoilerPendingTable = "spoiler_guard_pending";
+    private const string SpoilerOverridesTable = "spoiler_guard_overrides";
 
     /// <summary>Canonical sync-history read surface, shared by every history select (a schema change touches this once).</summary>
     private const string SyncHistoryColumns =
@@ -240,6 +243,41 @@ public sealed partial class JellyPlayDatabase : IDisposable
                     CreatedAt INTEGER NOT NULL,
                     UpdatedAt INTEGER NOT NULL)",
                 $"create index if not exists idx_{ArrPathMappingsTable}_server on {ArrPathMappingsTable}(ServerId)"
+            ])),
+        (11, "spoiler_guard",
+            connection => connection.RunQueries(
+            [
+                // Spoiler Guard (Wave 3.1): per-user protections (series/movie/
+                // collection), pending Seerr pre-arms capped at 500/user, and
+                // per-user category overrides. No FKs (pooled connections do
+                // not enable foreign_keys reliably per the v10 note).
+                $@"create table if not exists {SpoilerGuardTable} (
+                    UserId TEXT NOT NULL,
+                    ItemId TEXT NOT NULL,
+                    Kind TEXT NOT NULL,
+                    TmdbId TEXT NULL,
+                    TvdbId TEXT NULL,
+                    Enabled INTEGER NOT NULL DEFAULT 1,
+                    CreatedAt INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL,
+                    primary key (UserId, ItemId))",
+                $"create index if not exists idx_{SpoilerGuardTable}_user_enabled on {SpoilerGuardTable}(UserId, Enabled)",
+                $"create index if not exists idx_{SpoilerGuardTable}_tmdb on {SpoilerGuardTable}(UserId, TmdbId)",
+                $"create index if not exists idx_{SpoilerGuardTable}_tvdb on {SpoilerGuardTable}(UserId, TvdbId)",
+                $@"create table if not exists {SpoilerPendingTable} (
+                    UserId TEXT NOT NULL,
+                    ProviderKey TEXT NOT NULL,
+                    MediaType TEXT NOT NULL,
+                    Title TEXT NULL,
+                    CreatedAt INTEGER NOT NULL,
+                    primary key (UserId, ProviderKey))",
+                $"create index if not exists idx_{SpoilerPendingTable}_user_created on {SpoilerPendingTable}(UserId, CreatedAt)",
+                $@"create table if not exists {SpoilerOverridesTable} (
+                    UserId TEXT NOT NULL,
+                    Category TEXT NOT NULL,
+                    Reveal INTEGER NOT NULL DEFAULT 0,
+                    UpdatedAt INTEGER NOT NULL,
+                    primary key (UserId, Category))"
             ]))
     ];
 

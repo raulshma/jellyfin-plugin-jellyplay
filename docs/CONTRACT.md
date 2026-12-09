@@ -27,7 +27,7 @@ two.
 Feature keys: `settings-sync`, `device-profiles`, `admin-defaults`, `config-backup`,
 `events`, `messages`, `seerr-bridge`, `newsletter`, `ratings`, `omdb-awards`, `custom-rows`,
 `seasonal-rows`, `hero`, `anime-markers`, `recommendations`, `user-ratings`, `bookmarks`,
-`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`.
+`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`.
 Keys are removed (not emptied) when the module is unconfigured (e.g. no Seerr URL/key);
 `arr-bridge`/`shoko` are database-backed — they appear only once an enabled instance of
 the kind exists in the plugin's server store.
@@ -492,6 +492,39 @@ POST   jellyplay/arr/pathMappings       [admin]       body { id?, serverId, jell
 DELETE jellyplay/arr/pathMappings/{id}  [admin]       → 204/404
 ANY    jellyplay/arr/{}/{**path}                      → proxy to {server}/api/v3/{path} (sonarr/radarr, X-Api-Key) or {server}/api/{path} (bazarr, X-Api-Key); 503 {error: "arr-not-configured"} for unknown/disabled ids
 ANY    jellyplay/shoko/{}/{**path}                    → proxy to {server}/api/v3/{path} (apikey header); 503 {error: "arr-not-configured"} for unknown/disabled/non-shoko ids
+```
+
+## Spoiler Guard (`spoiler-guard`)
+
+Per-user protections for unwatched Series/Movies/Collections live in the plugin
+database (schema v11: `spoiler_guard`, `spoiler_guard_pending`,
+`spoiler_guard_overrides`). While the module is enabled, a startup-filter
+middleware shapes GET payloads outside `jellyplay/` for the calling user:
+protected unplayed items lose spoiler fields (episode/season titles become
+positional placeholders, overviews read "Spoiler Guard activated", ratings,
+air dates, cast and taglines clear, chapter names stay hidden until playback
+position passes them, stream titles degrade to the stream type) and artwork
+is blurred (radius 5–100) or stock-substituted per config. Clients enforce
+the same policy locally for surfaces the middleware cannot reach (Seerr
+cards, offline rows) and degrade to no-op when the key is absent.
+
+Pending pre-arms are Seerr-side intents keyed by provider id
+(`tmdb:{id}`/`tvdb:{id}`), capped at 500/user (oldest evicted), auto-promoting
+when the item arrives (library-add hook + the daily "spoiler guard apply"
+task). Auto-enable triggers (admin config): S1E1 playback start with zero
+played episodes, library adds (per-kind/library scope), and the apply task's
+existing-titles sweep. Category overrides reveal individual field families
+per user; `advancedNextEpisode` reveals just the next unwatched episode.
+
+```
+GET    jellyplay/spoiler/guard                  → { guard: [{ itemId, kind: series|movie|collection, tmdbId?, tvdbId?, enabled, createdAt, updatedAt }] } — caller's rows, enabled and disabled
+POST   jellyplay/spoiler/guard                  body { itemId, kind, tmdbId?, tvdbId?, enabled? } → { entry } | 400 {error: "invalid-protection"} — upsert; consumes matching pending pre-arms
+DELETE jellyplay/spoiler/guard/{itemId}         → 204/404
+GET    jellyplay/spoiler/pending                → { pending: [{ providerKey, mediaType, title?, createdAt }] } — oldest first
+POST   jellyplay/spoiler/pending                body { mediaType, tmdbId?, tvdbId?, title? } → { pending } | 400 {error: "missing-provider-id"} — 500/user cap, oldest evicted
+DELETE jellyplay/spoiler/pending/{providerKey}  → 204/404 — providerKey is "tmdb:{id}" or "tvdb:{id}"
+GET    jellyplay/spoiler/overrides              → { overrides: [{ category, reveal, updatedAt }], advancedMode }
+POST   jellyplay/spoiler/overrides              body { category, reveal } → { overrides, advancedMode } | 400 {error: "unknown-category"} — categories: descriptions, episodeTitles, seasonTitles, chapterTitles, cast, ratings, airDates, tags, reviews, seekPreviews, seasonPosters, advancedNextEpisode
 ```
 
 ## Newsletter (`newsletter`) — root-level routes (pre-existing client stubs)

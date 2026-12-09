@@ -26,6 +26,8 @@ public class PluginConfiguration : BasePluginConfiguration
     public PushConfig Push { get; set; } = new();
 
     public AnalyticsConfig Analytics { get; set; } = new();
+
+    public SpoilerConfig Spoiler { get; set; } = new();
 }
 
 public class EventsConfig
@@ -305,4 +307,45 @@ public class AnalyticsConfig
 
     /// <summary>Raw playback-session rows older than this are pruned daily; the derived daily rollups are retained forever.</summary>
     public int RawRetentionDays { get; set; } = 90;
+}
+
+/// <summary>
+/// Server-side Spoiler Guard (Wave 3.1): per-user protections for
+/// unwatched series/movies/collections, enforced by the response middleware
+/// (metadata stripping + artwork blur/stock-card substitution) and mirrored
+/// by clients for surfaces the middleware cannot reach. The `spoiler-guard`
+/// feature key is advertised only while enabled.
+/// </summary>
+public class SpoilerConfig
+{
+    /// <summary>Master switch; off removes the "spoiler-guard" capability key and the middleware passes responses through untouched.</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>Artwork treatment for guarded items: "blur" (Gaussian, radius below) or "stock" (series art substituted).</summary>
+    public string ImageMode { get; set; } = "blur";
+
+    /// <summary>Gaussian blur radius clamp band (5..100); values outside are clamped at the service seam.</summary>
+    public int BlurRadius { get; set; } = 40;
+
+    /// <summary>Auto-protect a series when playback starts on its S1E1 with zero played episodes.</summary>
+    public bool AutoProtectOnFirstEpisode { get; set; } = true;
+
+    /// <summary>Auto-protect newly added library titles (movies/series per the toggles below).</summary>
+    public bool AutoProtectOnLibraryAdd { get; set; }
+
+    public bool AutoProtectMovies { get; set; } = true;
+
+    public bool AutoProtectSeries { get; set; } = true;
+
+    /// <summary>Library ids the library-add auto-protect scopes to; empty = all libraries.</summary>
+    public List<string> AutoProtectLibraryIds { get; set; } = new();
+
+    /// <summary>Keep movie poster/backdrop artwork clear even when guarded (metadata still strips).</summary>
+    public bool KeepMovieArtClear { get; set; }
+
+    /// <summary>Keep season poster artwork clear (Season 0 and 1 are always exempt in stock mode).</summary>
+    public bool KeepSeasonPosterClear { get; set; }
+
+    /// <summary>Keep episode thumbnails clear in blur mode (stock mode still substitutes series backdrop).</summary>
+    public bool KeepEpisodeThumbnailClear { get; set; }
 }

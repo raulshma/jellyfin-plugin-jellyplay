@@ -33,7 +33,8 @@ public static class FeatureAvailability
             [JellyPlayContract.Features.AnimeMarkers] = c => c.Anime.Enabled,
             [JellyPlayContract.Features.Newsletter] = c => !string.IsNullOrEmpty(c.Newsletter.SmtpHost),
             [JellyPlayContract.Features.Push] = c => c.Push.Enabled,
-            [JellyPlayContract.Features.Analytics] = c => c.Analytics.Enabled
+            [JellyPlayContract.Features.Analytics] = c => c.Analytics.Enabled,
+            [JellyPlayContract.Features.SpoilerGuard] = c => c.Spoiler.Enabled
         };
 
     /// <summary>A null configuration removes every conditional feature.</summary>

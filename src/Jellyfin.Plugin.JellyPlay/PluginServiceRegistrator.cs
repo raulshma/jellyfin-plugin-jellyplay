@@ -13,6 +13,7 @@ using Jellyfin.Plugin.JellyPlay.Services.Recommendations;
 using Jellyfin.Plugin.JellyPlay.Services.Rows;
 using Jellyfin.Plugin.JellyPlay.Services.Seerr;
 using Jellyfin.Plugin.JellyPlay.Services.Settings;
+using Jellyfin.Plugin.JellyPlay.Services.Spoiler;
 using Jellyfin.Plugin.JellyPlay.Services.Transcodes;
 using Jellyfin.Plugin.JellyPlay.Services.UserData;
 using Jellyfin.Plugin.JellyPlay.Storage;
@@ -84,6 +85,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton(_ => new Func<Configuration.CacheConfig>(() => JellyPlayPlugin.Instance!.Configuration.Cache));
         serviceCollection.AddSingleton(_ => new Func<Configuration.RowsConfig>(() => JellyPlayPlugin.Instance!.Configuration.Rows));
         serviceCollection.AddSingleton(_ => new Func<Configuration.HeroConfig>(() => JellyPlayPlugin.Instance!.Configuration.Hero));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.SpoilerConfig>(() => JellyPlayPlugin.Instance!.Configuration.Spoiler));
 
         // Push notifications (plugin is the push server; fire-and-forget).
         // FcmTokenProvider mints OAuth2 tokens for the fcm transport from the
@@ -206,6 +208,16 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         // User data
         serviceCollection.AddSingleton<BookmarkService>();
         serviceCollection.AddSingleton<UserRatingsService>();
+
+        // Spoiler Guard (Wave 3.1): state service + blur cache, the S1E1
+        // playback hook, and the startup-filter middleware wrapping the host
+        // pipeline (skips /jellyplay/*; ADR-0001: MvcOptions never reaches
+        // the host, the startup filter is the interception seam).
+        serviceCollection.AddSingleton<SpoilerGuardService>();
+        serviceCollection.AddSingleton<ImageBlurService>();
+        serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStartEventArgs>, SpoilerPlaybackStartedEvent>();
+        serviceCollection.AddSingleton<Api.SpoilerGuardStartupFilter>();
+        serviceCollection.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter>(sp => sp.GetRequiredService<Api.SpoilerGuardStartupFilter>());
 
         // Transcodes
         serviceCollection.AddSingleton<TranscodeInsightsService>();

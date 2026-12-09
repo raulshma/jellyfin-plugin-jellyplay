@@ -552,3 +552,62 @@ public sealed record AnalyticsMeTotals(
     long PlaySeconds,
     long TranscodeSeconds,
     long UniqueItems);
+
+// ---------------------------------------------------------------------------
+// Spoiler Guard (GET/POST jellyplay/spoiler/*, Wave 3.1)
+// ---------------------------------------------------------------------------
+
+/// <summary>One protection row as clients see it (kind: series|movie|collection).</summary>
+public sealed record SpoilerGuardDto(
+    string ItemId,
+    string Kind,
+    string? TmdbId,
+    string? TvdbId,
+    bool Enabled,
+    long CreatedAt,
+    long UpdatedAt);
+
+/// <summary>Create/update body for one protection. ItemId is required; provider ids ride along for replacement matching.</summary>
+public sealed class SpoilerGuardRequest
+{
+    public string ItemId { get; set; } = string.Empty;
+
+    public string Kind { get; set; } = string.Empty;
+
+    public string? TmdbId { get; set; }
+
+    public string? TvdbId { get; set; }
+
+    /// <summary>Absent = enabled (protecting is the route's verb).</summary>
+    public bool? Enabled { get; set; }
+}
+
+/// <summary>One pending Seerr pre-arm as clients see it.</summary>
+public sealed record SpoilerPendingDto(
+    string ProviderKey,
+    string MediaType,
+    string? Title,
+    long CreatedAt);
+
+/// <summary>Seerr-side pre-arm body: provider ids + media type key the pending row.</summary>
+public sealed class SpoilerPendingRequest
+{
+    public string MediaType { get; set; } = string.Empty;
+
+    public string? TmdbId { get; set; }
+
+    public string? TvdbId { get; set; }
+
+    public string? Title { get; set; }
+}
+
+/// <summary>One per-user category override as clients see it.</summary>
+public sealed record SpoilerOverrideDto(string Category, bool Reveal, long UpdatedAt);
+
+/// <summary>Category reveal/conceal body (category is contract — unknown keys reject 400).</summary>
+public sealed class SpoilerOverrideRequest
+{
+    public string Category { get; set; } = string.Empty;
+
+    public bool Reveal { get; set; }
+}

@@ -312,3 +312,46 @@ public sealed record ArrPathMappingRow(
     string ArrPath,
     long CreatedAt,
     long UpdatedAt);
+
+/// <summary>
+/// One Spoiler Guard protection row (schema v11): the caller protected one
+/// item (a Series, Movie or Collection) from spoilers. TmdbId/TvdbId ride
+/// along so a protected item keeps matching after a library replacement
+/// re-ids it; <see cref="Enabled"/> is the per-row master switch (a disabled
+/// row is the user's "off for this title" without losing the intent).
+/// </summary>
+public sealed record SpoilerGuardRow(
+    string UserId,
+    string ItemId,
+    string Kind,
+    string? TmdbId,
+    string? TvdbId,
+    bool Enabled,
+    long CreatedAt,
+    long UpdatedAt);
+
+/// <summary>
+/// One Spoiler Guard pending pre-arm (schema v11): a Seerr-side "Enable
+/// Spoiler Guard" recorded before the item exists in Jellyfin, keyed by
+/// provider id + media type. Auto-promotes into <see cref="SpoilerGuardRow"/>
+/// when the item arrives; the store caps rows per user (500, oldest evicted).
+/// </summary>
+public sealed record SpoilerPendingRow(
+    string UserId,
+    string ProviderKey,
+    string MediaType,
+    string? Title,
+    long CreatedAt);
+
+/// <summary>
+/// One per-user Spoiler Guard category override (schema v11): whether the
+/// category is revealed for this user despite admin protection. Categories:
+/// descriptions, episodeTitles, seasonTitles, chapterTitles, cast, ratings,
+/// airDates, tags, reviews, seekPreviews, seasonPosters — plus the
+/// advanced-mode reveal scope ("advancedNextEpisode").
+/// </summary>
+public sealed record SpoilerOverrideRow(
+    string UserId,
+    string Category,
+    bool Reveal,
+    long UpdatedAt);
