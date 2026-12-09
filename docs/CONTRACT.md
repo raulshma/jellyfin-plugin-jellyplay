@@ -690,6 +690,21 @@ GET    jellyplay/catchup/feed?userId=&action=&search=&since=&limit= → { entrie
 GET    jellyplay/catchup/summary    [admin]   → { summary: { users: [{ userId, userName, watched, dismissed, watchlisted }], topWatched: [{ itemId, title, count }], topDismissed: [...], topWatchlisted: [...] } }
 ```
 
+## DoesTheDogDie Content Warnings (`dtdd`)
+
+Server-cached community trigger votes (schema v19: `dtdd_cache` +
+`dtdd_catalog`): found hits live 30d, confirmed misses 14d, unconfirmed
+retries hourly, and lookups pause when the monthly budget would fall to
+`Dtdd.MonthlyReserve`. Clients render severity chips (red ≥90%, orange
+75–89%, yellow 50–74%) plus green "not reported" chips for the user's
+tracked triggers.
+
+```
+GET    jellyplay/dtdd/warnings?mediaType=&tmdbId= → { warnings: { mediaType, tmdbId, found, confirmed, name?, topics: [{ id, name, yes, no, yesPercent }] } }
+GET    jellyplay/dtdd/catalog                      → { topics: [{ id, name, category, group }] }
+GET    jellyplay/dtdd/usage                [admin] → { usage: { remainingMonth?, limitMonth?, pausedUntilUnixMs? } }
+```
+
 ## Newsletter (`newsletter`) — root-level routes (pre-existing client stubs)
 
 ```

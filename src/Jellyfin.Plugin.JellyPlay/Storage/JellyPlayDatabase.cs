@@ -26,7 +26,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     public const string BaseProfile = "";
 
     /// <summary>The schema version produced by this build's DDL + migrations.</summary>
-    public const int CurrentSchemaVersion = 18;
+    public const int CurrentSchemaVersion = 19;
 
     private const string SettingsTable = "settings";
     private const string ChangeLogTable = "change_log";
@@ -60,6 +60,8 @@ public sealed partial class JellyPlayDatabase : IDisposable
     private const string TagLookOverridesTable = "tag_look_overrides";
     private const string MatroskaLanguageCacheTable = "matroska_language_cache";
     private const string CatchUpLogTable = "catchup_log";
+    private const string DtddCacheTable = "dtdd_cache";
+    private const string DtddCatalogTable = "dtdd_catalog";
 
     /// <summary>Canonical sync-history read surface, shared by every history select (a schema change touches this once).</summary>
     private const string SyncHistoryColumns =
@@ -441,6 +443,27 @@ public sealed partial class JellyPlayDatabase : IDisposable
                     Ts INTEGER NOT NULL)",
                 $"create index if not exists idx_{CatchUpLogTable}_user_ts on {CatchUpLogTable}(UserId, Ts desc)",
                 $"create index if not exists idx_{CatchUpLogTable}_ts on {CatchUpLogTable}(Ts desc)"
+            ])),
+        (19, "dtdd_cache",
+            connection => connection.RunQueries(
+            [
+                // DoesTheDogDie (Wave 4.3): per-title warning cache (30d hit /
+                // 14d miss / 1h unconfirmed-retry TTLs enforced by the service)
+                // plus the singleton topic catalog (30d).
+                $@"create table if not exists {DtddCacheTable} (
+                    MediaType TEXT NOT NULL,
+                    TmdbId TEXT NOT NULL,
+                    Found INTEGER NOT NULL,
+                    Confirmed INTEGER NOT NULL,
+                    ItemId INTEGER NULL,
+                    Name TEXT NOT NULL,
+                    TopicsJson TEXT NOT NULL,
+                    FetchedAt INTEGER NOT NULL,
+                    primary key (MediaType, TmdbId))",
+                $@"create table if not exists {DtddCatalogTable} (
+                    Id INTEGER PRIMARY KEY CHECK (Id = 1),
+                    PayloadJson TEXT NOT NULL,
+                    FetchedAt INTEGER NOT NULL)"
             ]))
     ];
 

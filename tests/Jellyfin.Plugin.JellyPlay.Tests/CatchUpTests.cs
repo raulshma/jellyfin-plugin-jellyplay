@@ -124,8 +124,7 @@ public sealed class CatchUpTests : TempDatabaseFixture
 
         using (var second = new JellyPlayDatabase(_tempDir))
         {
-            Assert.Equal(18, JellyPlayDatabase.CurrentSchemaVersion);
-            Assert.Equal(18, second.UserVersion);
+            Assert.Equal(JellyPlayDatabase.CurrentSchemaVersion, second.UserVersion);
             Assert.Empty(second.GetAllCatchUpLog());
             second.RecordCatchUp(new Jellyfin.Plugin.JellyPlay.Storage.Models.CatchUpLogRow(0, "u", "i", "n", "watched", 1), 5000);
             Assert.Single(second.GetAllCatchUpLog());

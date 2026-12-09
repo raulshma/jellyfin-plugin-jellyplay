@@ -906,6 +906,28 @@ public sealed class CatchUpRequest
     public string? ItemName { get; set; }
 }
 
+/// <summary>One DoesTheDogDie topic verdict (yes/no community votes).</summary>
+public sealed record DtddTopicDto(int Id, string Name, int Yes, int No)
+{
+    /// <summary>Yes percentage 0–100 (0 when no votes — such topics never reach the wire).</summary>
+    public int YesPercent => Yes + No == 0 ? 0 : (int)Math.Round(Yes * 100.0 / (Yes + No));
+}
+
+/// <summary>Content warnings for one title (found=false with confirmed=true = checked, nothing reported).</summary>
+public sealed record DtddWarningsDto(
+    string MediaType,
+    string TmdbId,
+    bool Found,
+    bool Confirmed,
+    string? Name,
+    IReadOnlyList<DtddTopicDto> Topics);
+
+/// <summary>One catalog topic for the tracked-triggers picker.</summary>
+public sealed record DtddCatalogTopicDto(int Id, string Name, string Category, string Group);
+
+/// <summary>DoesTheDogDie monthly-budget snapshot as last reported by the API headers.</summary>
+public sealed record DtddUsageDto(int? RemainingMonth, int? LimitMonth, long? PausedUntilUnixMs);
+
 /// <summary>Admin look-override write body.</summary>
 public sealed class TagLookOverrideRequest
 {

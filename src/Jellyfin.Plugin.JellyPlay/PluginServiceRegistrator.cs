@@ -276,6 +276,9 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         // Catch Up (Wave 4.3): deck-action log service.
         serviceCollection.AddSingleton<Services.CatchUp.CatchUpService>();
 
+        // DoesTheDogDie (Wave 4.3): cached warnings + catalog proxy.
+        serviceCollection.AddSingleton<Services.Dtdd.DtddService>();
+
         // Extended media tags (Wave 4.1): cache computation service + the
         // library-change monitor keeping entries fresh between daily rebuilds.
         serviceCollection.AddSingleton<Services.Tags.TagCacheService>();

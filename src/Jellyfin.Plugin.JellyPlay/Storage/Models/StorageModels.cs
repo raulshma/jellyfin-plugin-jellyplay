@@ -501,6 +501,20 @@ public sealed record CatchUpLogRow(
     string Action,
     long Ts);
 
+/// <summary>
+/// One DoesTheDogDie cache row (schema v19): Found/Confirmed gate the
+/// 30d/14d/1h freshness windows; TopicsJson is [{id,name,yes,no}].
+/// </summary>
+public sealed record DtddCacheRow(
+    string MediaType,
+    string TmdbId,
+    bool Found,
+    bool Confirmed,
+    int? ItemId,
+    string Name,
+    string TopicsJson,
+    long FetchedAt);
+
 public sealed record MatroskaLanguageRow(
     string PathHash,
     string Path,
