@@ -27,7 +27,7 @@ two.
 Feature keys: `settings-sync`, `device-profiles`, `admin-defaults`, `config-backup`,
 `events`, `messages`, `seerr-bridge`, `newsletter`, `ratings`, `omdb-awards`, `custom-rows`,
 `seasonal-rows`, `hero`, `anime-markers`, `recommendations`, `user-ratings`, `bookmarks`,
-`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`.
+`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`, `video-bookmarks`.
 Keys are removed (not emptied) when the module is unconfigured (e.g. no Seerr URL/key);
 `arr-bridge`/`shoko` are database-backed — they appear only once an enabled instance of
 the kind exists in the plugin's server store.
@@ -552,6 +552,29 @@ GET    jellyplay/hidden/admin/{userId}?scope= [admin] → { hidden: [...] } — 
 POST   jellyplay/hidden/admin/{userId}      [admin]  body { itemId, targetType, scope?, seriesId? } → { entry } | 400 — hide for another account
 DELETE jellyplay/hidden/admin/{userId}/{itemId}?scope= [admin] → 204/404
 POST   jellyplay/hidden/admin/{userId}/clear [admin] body { scope? } → { cleared }
+```
+
+## Video Bookmarks (`video-bookmarks`)
+
+Timestamped playback pins per item live in the plugin database (schema v13:
+`video_bookmarks`), deliberately separate from the book-reader `bookmarks`
+store. Each row carries provider ids + season/episode coordinates so a pin
+survives a library replacement: reads for an item resolve exact item-id
+matches (`matchKind: "exact"`) plus provider fallbacks (`"provider"`,
+narrowed by season/episode when both sides carry them) — clients color the
+two pin kinds differently. Labels cap at 100 chars. Merge-duplicates keeps
+the earliest-created row; batch offset shifts selected pins (or every pin
+of one item) by a tick delta for re-encoded files; relink re-points an
+orphaned pin at its replacement item. Clients mirror locally for offline
+playback and degrade to no-op when the key is absent.
+
+```
+GET    jellyplay/video-bookmarks?itemId=&tmdbId=&tvdbId=&season=&episode= → { bookmarks: [{ id, itemId, timestampTicks, label, tmdbId?, tvdbId?, seasonNumber?, episodeNumber?, matchKind, createdAt, updatedAt }] } — with itemId: exact + provider-fallback resolved; without: every bookmark the caller owns
+POST   jellyplay/video-bookmarks                  body { id?, itemId, timestampTicks, label, tmdbId?, tvdbId?, seasonNumber?, episodeNumber? } → { entry } | 400 {error: "invalid-video-bookmark"}
+DELETE jellyplay/video-bookmarks/{id}             → 204/404
+POST   jellyplay/video-bookmarks/merge            body { ids: [...] } → { entry } | 404 — earliest-created survives
+POST   jellyplay/video-bookmarks/offset           body { ids?, itemId?, deltaTicks } → { bookmarks: [...] } — ids empty + itemId set shifts that item's pins
+POST   jellyplay/video-bookmarks/{id}/relink      body { itemId, tmdbId?, tvdbId? } → { entry } | 400/404
 ```
 
 ## Newsletter (`newsletter`) — root-level routes (pre-existing client stubs)

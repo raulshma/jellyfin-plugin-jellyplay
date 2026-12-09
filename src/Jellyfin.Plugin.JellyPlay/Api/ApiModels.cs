@@ -641,3 +641,67 @@ public sealed class HiddenClearRequest
 {
     public string? Scope { get; set; }
 }
+
+// ---------------------------------------------------------------------------
+// Video bookmarks (GET/POST/DELETE jellyplay/video-bookmarks*, Wave 3.3)
+// ---------------------------------------------------------------------------
+
+/// <summary>One video bookmark as clients see it (matchKind: exact | provider).</summary>
+public sealed record VideoBookmarkDto(
+    string Id,
+    string ItemId,
+    long TimestampTicks,
+    string Label,
+    string? TmdbId,
+    string? TvdbId,
+    int? SeasonNumber,
+    int? EpisodeNumber,
+    string MatchKind,
+    long CreatedAt,
+    long UpdatedAt);
+
+/// <summary>Create/update body for one video bookmark (Id absent creates).</summary>
+public sealed class VideoBookmarkRequest
+{
+    public string? Id { get; set; }
+
+    public string ItemId { get; set; } = string.Empty;
+
+    public long TimestampTicks { get; set; }
+
+    public string Label { get; set; } = string.Empty;
+
+    public string? TmdbId { get; set; }
+
+    public string? TvdbId { get; set; }
+
+    public int? SeasonNumber { get; set; }
+
+    public int? EpisodeNumber { get; set; }
+}
+
+/// <summary>Merge-duplicates body: the duplicate ids (earliest-created survives).</summary>
+public sealed class VideoBookmarkMergeRequest
+{
+    public List<string> Ids { get; set; } = new();
+}
+
+/// <summary>Batch-offset body: explicit ids, or every bookmark of one item, shifted by deltaTicks.</summary>
+public sealed class VideoBookmarkOffsetRequest
+{
+    public List<string> Ids { get; set; } = new();
+
+    public string? ItemId { get; set; }
+
+    public long DeltaTicks { get; set; }
+}
+
+/// <summary>Orphan-recovery body: the replacement item the bookmark re-links to.</summary>
+public sealed class VideoBookmarkRelinkRequest
+{
+    public string ItemId { get; set; } = string.Empty;
+
+    public string? TmdbId { get; set; }
+
+    public string? TvdbId { get; set; }
+}

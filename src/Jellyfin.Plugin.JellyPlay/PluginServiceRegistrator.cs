@@ -88,6 +88,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton(_ => new Func<Configuration.HeroConfig>(() => JellyPlayPlugin.Instance!.Configuration.Hero));
         serviceCollection.AddSingleton(_ => new Func<Configuration.SpoilerConfig>(() => JellyPlayPlugin.Instance!.Configuration.Spoiler));
         serviceCollection.AddSingleton(_ => new Func<Configuration.HiddenConfig>(() => JellyPlayPlugin.Instance!.Configuration.Hidden));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.VideoBookmarksConfig>(() => JellyPlayPlugin.Instance!.Configuration.VideoBookmarks));
 
         // Push notifications (plugin is the push server; fire-and-forget).
         // FcmTokenProvider mints OAuth2 tokens for the fcm transport from the
@@ -210,6 +211,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         // User data
         serviceCollection.AddSingleton<BookmarkService>();
         serviceCollection.AddSingleton<UserRatingsService>();
+        serviceCollection.AddSingleton<VideoBookmarkService>();
 
         // Spoiler Guard (Wave 3.1): state service + blur cache, the S1E1
         // playback hook, and the startup-filter middleware wrapping the host

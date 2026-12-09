@@ -35,7 +35,8 @@ public static class FeatureAvailability
             [JellyPlayContract.Features.Push] = c => c.Push.Enabled,
             [JellyPlayContract.Features.Analytics] = c => c.Analytics.Enabled,
             [JellyPlayContract.Features.SpoilerGuard] = c => c.Spoiler.Enabled,
-            [JellyPlayContract.Features.HiddenContent] = c => c.Hidden.Enabled
+            [JellyPlayContract.Features.HiddenContent] = c => c.Hidden.Enabled,
+            [JellyPlayContract.Features.VideoBookmarks] = c => c.VideoBookmarks.Enabled
         };
 
     /// <summary>A null configuration removes every conditional feature.</summary>

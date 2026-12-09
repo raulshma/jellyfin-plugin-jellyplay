@@ -43,5 +43,6 @@ public static class JellyPlayContract
         public const string Shoko = "shoko";
         public const string SpoilerGuard = "spoiler-guard";
         public const string HiddenContent = "hidden-content";
+        public const string VideoBookmarks = "video-bookmarks";
     }
 }

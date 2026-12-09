@@ -30,6 +30,8 @@ public class PluginConfiguration : BasePluginConfiguration
     public SpoilerConfig Spoiler { get; set; } = new();
 
     public HiddenConfig Hidden { get; set; } = new();
+
+    public VideoBookmarksConfig VideoBookmarks { get; set; } = new();
 }
 
 public class EventsConfig
@@ -361,5 +363,17 @@ public class SpoilerConfig
 public class HiddenConfig
 {
     /// <summary>Master switch; off removes the "hidden-content" key and the middleware passes responses through untouched.</summary>
+    public bool Enabled { get; set; } = true;
+}
+
+/// <summary>
+/// Video playback bookmarks (Wave 3.2/3.3): timestamped pins per item with
+/// provider-id fallback matching after library replacement. The
+/// `video-bookmarks` capability key advertises only while enabled.
+/// (The book-reader `bookmarks` feature is a separate store — untouched.)
+/// </summary>
+public class VideoBookmarksConfig
+{
+    /// <summary>Master switch; off removes the "video-bookmarks" capability key.</summary>
     public bool Enabled { get; set; } = true;
 }

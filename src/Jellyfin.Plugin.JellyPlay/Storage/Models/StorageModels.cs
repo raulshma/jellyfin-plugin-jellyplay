@@ -371,3 +371,22 @@ public sealed record HiddenContentRow(
     string Scope,
     string? SeriesId,
     long CreatedAt);
+
+/// <summary>
+/// One video bookmark (schema v13): a labelled playback position on one
+/// item, with provider-id + season/episode coordinates so it survives a
+/// library replacement (the fallback match) until re-linked. TimestampTicks
+/// is the Jellyfin tick space (100ns). Label is capped at 100 chars.
+/// </summary>
+public sealed record VideoBookmarkRow(
+    string Id,
+    string UserId,
+    string ItemId,
+    long TimestampTicks,
+    string Label,
+    string? TmdbId,
+    string? TvdbId,
+    int? SeasonNumber,
+    int? EpisodeNumber,
+    long CreatedAt,
+    long UpdatedAt);

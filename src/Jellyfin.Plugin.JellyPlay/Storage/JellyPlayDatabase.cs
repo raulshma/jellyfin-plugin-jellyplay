@@ -26,7 +26,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     public const string BaseProfile = "";
 
     /// <summary>The schema version produced by this build's DDL + migrations.</summary>
-    public const int CurrentSchemaVersion = 12;
+    public const int CurrentSchemaVersion = 13;
 
     private const string SettingsTable = "settings";
     private const string ChangeLogTable = "change_log";
@@ -50,6 +50,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     private const string SpoilerPendingTable = "spoiler_guard_pending";
     private const string SpoilerOverridesTable = "spoiler_guard_overrides";
     private const string HiddenContentTable = "hidden_content";
+    private const string VideoBookmarksTable = "video_bookmarks";
 
     /// <summary>Canonical sync-history read surface, shared by every history select (a schema change touches this once).</summary>
     private const string SyncHistoryColumns =
@@ -296,6 +297,28 @@ public sealed partial class JellyPlayDatabase : IDisposable
                     primary key (UserId, ItemId, Scope))",
                 $"create index if not exists idx_{HiddenContentTable}_user_scope on {HiddenContentTable}(UserId, Scope)",
                 $"create index if not exists idx_{HiddenContentTable}_series on {HiddenContentTable}(UserId, SeriesId)"
+            ])),
+        (13, "video_bookmarks",
+            connection => connection.RunQueries(
+            [
+                // Video playback bookmarks (Wave 3.3): timestamped pins with
+                // provider fallback coordinates. Deliberately separate from
+                // the book-reader `bookmarks` table (v1 baseline).
+                $@"create table if not exists {VideoBookmarksTable} (
+                    Id TEXT PRIMARY KEY,
+                    UserId TEXT NOT NULL,
+                    ItemId TEXT NOT NULL,
+                    TimestampTicks INTEGER NOT NULL,
+                    Label TEXT NOT NULL,
+                    TmdbId TEXT NULL,
+                    TvdbId TEXT NULL,
+                    SeasonNumber INTEGER NULL,
+                    EpisodeNumber INTEGER NULL,
+                    CreatedAt INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL)",
+                $"create index if not exists idx_{VideoBookmarksTable}_user_item on {VideoBookmarksTable}(UserId, ItemId, TimestampTicks)",
+                $"create index if not exists idx_{VideoBookmarksTable}_user_tmdb on {VideoBookmarksTable}(UserId, TmdbId)",
+                $"create index if not exists idx_{VideoBookmarksTable}_user_tvdb on {VideoBookmarksTable}(UserId, TvdbId)"
             ]))
     ];
 
