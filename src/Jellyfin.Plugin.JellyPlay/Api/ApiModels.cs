@@ -611,3 +611,33 @@ public sealed class SpoilerOverrideRequest
 
     public bool Reveal { get; set; }
 }
+
+// ---------------------------------------------------------------------------
+// Hidden Content (GET/POST/DELETE jellyplay/hidden*, Wave 3.2)
+// ---------------------------------------------------------------------------
+
+/// <summary>One hidden-content row as clients see it.</summary>
+public sealed record HiddenContentDto(
+    string ItemId,
+    string TargetType,
+    string Scope,
+    string? SeriesId,
+    long CreatedAt);
+
+/// <summary>Hide body: item + descriptive target type + optional scope (default global) + parent series for children.</summary>
+public sealed class HiddenContentRequest
+{
+    public string ItemId { get; set; } = string.Empty;
+
+    public string TargetType { get; set; } = string.Empty;
+
+    public string? Scope { get; set; }
+
+    public string? SeriesId { get; set; }
+}
+
+/// <summary>Clear body: optional scope (absent = every scope).</summary>
+public sealed class HiddenClearRequest
+{
+    public string? Scope { get; set; }
+}

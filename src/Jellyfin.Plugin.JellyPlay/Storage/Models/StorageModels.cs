@@ -355,3 +355,19 @@ public sealed record SpoilerOverrideRow(
     string Category,
     bool Reveal,
     long UpdatedAt);
+
+/// <summary>
+/// One hidden-content row (schema v12): an item (or person) the user hid,
+/// either globally or for one surface scope. TargetType is descriptive
+/// (movie|series|season|episode|person|collection|library|playlist|item);
+/// matching is by ItemId (and SeriesId for children) regardless of type.
+/// The legacy "item" spelling covers ids migrated from client-local sets
+/// whose type was never recorded.
+/// </summary>
+public sealed record HiddenContentRow(
+    string UserId,
+    string ItemId,
+    string TargetType,
+    string Scope,
+    string? SeriesId,
+    long CreatedAt);

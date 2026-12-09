@@ -26,7 +26,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     public const string BaseProfile = "";
 
     /// <summary>The schema version produced by this build's DDL + migrations.</summary>
-    public const int CurrentSchemaVersion = 11;
+    public const int CurrentSchemaVersion = 12;
 
     private const string SettingsTable = "settings";
     private const string ChangeLogTable = "change_log";
@@ -49,6 +49,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     private const string SpoilerGuardTable = "spoiler_guard";
     private const string SpoilerPendingTable = "spoiler_guard_pending";
     private const string SpoilerOverridesTable = "spoiler_guard_overrides";
+    private const string HiddenContentTable = "hidden_content";
 
     /// <summary>Canonical sync-history read surface, shared by every history select (a schema change touches this once).</summary>
     private const string SyncHistoryColumns =
@@ -278,6 +279,23 @@ public sealed partial class JellyPlayDatabase : IDisposable
                     Reveal INTEGER NOT NULL DEFAULT 0,
                     UpdatedAt INTEGER NOT NULL,
                     primary key (UserId, Category))"
+            ])),
+        (12, "hidden_content",
+            connection => connection.RunQueries(
+            [
+                // Full Hidden Content (Wave 3.2): per-user global/scoped
+                // suppressions across surfaces, cast included. SeriesId
+                // carries the parent-series inheritance key for children.
+                $@"create table if not exists {HiddenContentTable} (
+                    UserId TEXT NOT NULL,
+                    ItemId TEXT NOT NULL,
+                    TargetType TEXT NOT NULL,
+                    Scope TEXT NOT NULL,
+                    SeriesId TEXT NULL,
+                    CreatedAt INTEGER NOT NULL,
+                    primary key (UserId, ItemId, Scope))",
+                $"create index if not exists idx_{HiddenContentTable}_user_scope on {HiddenContentTable}(UserId, Scope)",
+                $"create index if not exists idx_{HiddenContentTable}_series on {HiddenContentTable}(UserId, SeriesId)"
             ]))
     ];
 

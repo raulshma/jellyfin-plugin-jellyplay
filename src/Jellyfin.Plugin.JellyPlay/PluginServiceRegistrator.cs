@@ -12,6 +12,7 @@ using Jellyfin.Plugin.JellyPlay.Services.Ratings;
 using Jellyfin.Plugin.JellyPlay.Services.Recommendations;
 using Jellyfin.Plugin.JellyPlay.Services.Rows;
 using Jellyfin.Plugin.JellyPlay.Services.Seerr;
+using Jellyfin.Plugin.JellyPlay.Services.Hidden;
 using Jellyfin.Plugin.JellyPlay.Services.Settings;
 using Jellyfin.Plugin.JellyPlay.Services.Spoiler;
 using Jellyfin.Plugin.JellyPlay.Services.Transcodes;
@@ -86,6 +87,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton(_ => new Func<Configuration.RowsConfig>(() => JellyPlayPlugin.Instance!.Configuration.Rows));
         serviceCollection.AddSingleton(_ => new Func<Configuration.HeroConfig>(() => JellyPlayPlugin.Instance!.Configuration.Hero));
         serviceCollection.AddSingleton(_ => new Func<Configuration.SpoilerConfig>(() => JellyPlayPlugin.Instance!.Configuration.Spoiler));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.HiddenConfig>(() => JellyPlayPlugin.Instance!.Configuration.Hidden));
 
         // Push notifications (plugin is the push server; fire-and-forget).
         // FcmTokenProvider mints OAuth2 tokens for the fcm transport from the
@@ -218,6 +220,14 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStartEventArgs>, SpoilerPlaybackStartedEvent>();
         serviceCollection.AddSingleton<Api.SpoilerGuardStartupFilter>();
         serviceCollection.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter>(sp => sp.GetRequiredService<Api.SpoilerGuardStartupFilter>());
+
+        // Hidden Content (Wave 3.2): store service, the CW-on-resume playback
+        // hook, and the second startup-filter middleware (drops hidden items
+        // from GET payloads outside /jellyplay/*).
+        serviceCollection.AddSingleton<HiddenContentService>();
+        serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStartEventArgs>, HiddenPlaybackStartedEvent>();
+        serviceCollection.AddSingleton<Api.HiddenContentStartupFilter>();
+        serviceCollection.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter>(sp => sp.GetRequiredService<Api.HiddenContentStartupFilter>());
 
         // Transcodes
         serviceCollection.AddSingleton<TranscodeInsightsService>();

@@ -28,6 +28,8 @@ public class PluginConfiguration : BasePluginConfiguration
     public AnalyticsConfig Analytics { get; set; } = new();
 
     public SpoilerConfig Spoiler { get; set; } = new();
+
+    public HiddenConfig Hidden { get; set; } = new();
 }
 
 public class EventsConfig
@@ -348,4 +350,16 @@ public class SpoilerConfig
 
     /// <summary>Keep episode thumbnails clear in blur mode (stock mode still substitutes series backdrop).</summary>
     public bool KeepEpisodeThumbnailClear { get; set; }
+}
+
+/// <summary>
+/// Full Hidden Content (Wave 3.2): per-user global + scoped suppressions
+/// (continue-watching / next-up / home) enforced by the response middleware
+/// and mirrored by clients. The `hidden-content` capability key advertises
+/// only while enabled.
+/// </summary>
+public class HiddenConfig
+{
+    /// <summary>Master switch; off removes the "hidden-content" key and the middleware passes responses through untouched.</summary>
+    public bool Enabled { get; set; } = true;
 }

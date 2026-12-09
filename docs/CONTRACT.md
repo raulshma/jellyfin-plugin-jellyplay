@@ -27,7 +27,7 @@ two.
 Feature keys: `settings-sync`, `device-profiles`, `admin-defaults`, `config-backup`,
 `events`, `messages`, `seerr-bridge`, `newsletter`, `ratings`, `omdb-awards`, `custom-rows`,
 `seasonal-rows`, `hero`, `anime-markers`, `recommendations`, `user-ratings`, `bookmarks`,
-`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`.
+`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`.
 Keys are removed (not emptied) when the module is unconfigured (e.g. no Seerr URL/key);
 `arr-bridge`/`shoko` are database-backed — they appear only once an enabled instance of
 the kind exists in the plugin's server store.
@@ -525,6 +525,33 @@ POST   jellyplay/spoiler/pending                body { mediaType, tmdbId?, tvdbI
 DELETE jellyplay/spoiler/pending/{providerKey}  → 204/404 — providerKey is "tmdb:{id}" or "tvdb:{id}"
 GET    jellyplay/spoiler/overrides              → { overrides: [{ category, reveal, updatedAt }], advancedMode }
 POST   jellyplay/spoiler/overrides              body { category, reveal } → { overrides, advancedMode } | 400 {error: "unknown-category"} — categories: descriptions, episodeTitles, seasonTitles, chapterTitles, cast, ratings, airDates, tags, reviews, seekPreviews, seasonPosters, advancedNextEpisode
+```
+
+## Hidden Content (`hidden-content`)
+
+Per-user suppressions live in the plugin database (schema v12:
+`hidden_content`). Target types: `movie|series|season|episode|person|
+collection|library|playlist|item` (`item` = migrated ids whose type was
+never recorded). Scopes: `global` (every surface), `continuewatching`,
+`nextup`, `home`. While enabled, a startup-filter middleware shapes GET
+JSON outside `jellyplay/` for the calling user: hidden items drop from
+item arrays (root arrays and `Items` query results, `TotalRecordCount`
+decremented) and hidden people drop from cast lists. Surface scope folds
+from the path — Resume → `continuewatching`, NextUp → `nextup`,
+Upcoming/Latest/Suggestions → `home`, everything else `global` (Library,
+SearchHints included). Starting playback of an item clears its
+`continuewatching` row only. Clients mirror the list locally for offline
+surfaces and degrade to no-op when the key is absent.
+
+```
+GET    jellyplay/hidden?scope=                       → { hidden: [{ itemId, targetType, scope, seriesId?, createdAt }] } — caller's rows
+POST   jellyplay/hidden                              body { itemId, targetType, scope?, seriesId? } → { entry } | 400 {error: "invalid-hidden-entry"} — scope defaults to global
+DELETE jellyplay/hidden/{itemId}?scope=              → 204/404 — absent scope lifts every scope for the item
+POST   jellyplay/hidden/clear                        body { scope? } → { cleared } — absent scope clears everything
+GET    jellyplay/hidden/admin/{userId}?scope= [admin] → { hidden: [...] } — another account's rows
+POST   jellyplay/hidden/admin/{userId}      [admin]  body { itemId, targetType, scope?, seriesId? } → { entry } | 400 — hide for another account
+DELETE jellyplay/hidden/admin/{userId}/{itemId}?scope= [admin] → 204/404
+POST   jellyplay/hidden/admin/{userId}/clear [admin] body { scope? } → { cleared }
 ```
 
 ## Newsletter (`newsletter`) — root-level routes (pre-existing client stubs)

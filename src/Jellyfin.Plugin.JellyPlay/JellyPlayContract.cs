@@ -42,5 +42,6 @@ public static class JellyPlayContract
         public const string ArrBridge = "arr-bridge";
         public const string Shoko = "shoko";
         public const string SpoilerGuard = "spoiler-guard";
+        public const string HiddenContent = "hidden-content";
     }
 }
