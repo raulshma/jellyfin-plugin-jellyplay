@@ -27,6 +27,7 @@ public sealed class SseHub
     /// <summary>The stream the replay ring serves (the settings stream resumes via its change-log cursor instead).</summary>
     public const string EventsStream = "events";
 
+
     /// <summary>
     /// The per-user settings-sync stream: carries the anchored
     /// <c>settings.changed</c> / <c>settings.reset</c> events — the SSE id IS

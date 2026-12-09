@@ -26,7 +26,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     public const string BaseProfile = "";
 
     /// <summary>The schema version produced by this build's DDL + migrations.</summary>
-    public const int CurrentSchemaVersion = 14;
+    public const int CurrentSchemaVersion = 15;
 
     private const string SettingsTable = "settings";
     private const string ChangeLogTable = "change_log";
@@ -53,6 +53,8 @@ public sealed partial class JellyPlayDatabase : IDisposable
     private const string VideoBookmarksTable = "video_bookmarks";
     private const string UserReviewsTable = "user_reviews";
     private const string ActivityFeedTable = "activity_feed";
+    private const string MaintenanceStateTable = "maintenance_state";
+    private const string MaintenanceLockTable = "maintenance_lock_journal";
 
     /// <summary>Canonical sync-history read surface, shared by every history select (a schema change touches this once).</summary>
     private const string SyncHistoryColumns =
@@ -348,6 +350,28 @@ public sealed partial class JellyPlayDatabase : IDisposable
                     Ts INTEGER NOT NULL)",
                 $"create index if not exists idx_{ActivityFeedTable}_ts on {ActivityFeedTable}(Ts desc)",
                 $"create index if not exists idx_{ActivityFeedTable}_user_ts on {ActivityFeedTable}(UserId, Ts desc)"
+            ])),
+        (15, "maintenance_mode",
+            connection => connection.RunQueries(
+            [
+                // Maintenance Mode (Wave 3.5): the single window row plus the
+                // crash-safe lock journal (pre-lock policy facts per user).
+                $@"create table if not exists {MaintenanceStateTable} (
+                    Id INTEGER PRIMARY KEY CHECK (Id = 1),
+                    Enabled INTEGER NOT NULL DEFAULT 0,
+                    Mode TEXT NOT NULL,
+                    Message TEXT NOT NULL,
+                    EndsAt INTEGER NOT NULL DEFAULT 0,
+                    DailyStartMinute INTEGER NOT NULL DEFAULT 0,
+                    DailyEndMinute INTEGER NOT NULL DEFAULT 0,
+                    LockMode TEXT NOT NULL,
+                    UserIdsJson TEXT NOT NULL,
+                    UpdatedAt INTEGER NOT NULL)",
+                $@"create table if not exists {MaintenanceLockTable} (
+                    UserId TEXT PRIMARY KEY,
+                    WasDisabled INTEGER NOT NULL,
+                    WasRemoteEnabled INTEGER NOT NULL,
+                    LockedAt INTEGER NOT NULL)"
             ]))
     ];
 

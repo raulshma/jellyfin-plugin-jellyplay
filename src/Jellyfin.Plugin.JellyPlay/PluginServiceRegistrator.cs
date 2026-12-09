@@ -13,6 +13,7 @@ using Jellyfin.Plugin.JellyPlay.Services.Recommendations;
 using Jellyfin.Plugin.JellyPlay.Services.Rows;
 using Jellyfin.Plugin.JellyPlay.Services.Seerr;
 using Jellyfin.Plugin.JellyPlay.Services.Hidden;
+using Jellyfin.Plugin.JellyPlay.Services.Maintenance;
 using Jellyfin.Plugin.JellyPlay.Services.Social;
 using Jellyfin.Plugin.JellyPlay.Services.Settings;
 using Jellyfin.Plugin.JellyPlay.Services.Spoiler;
@@ -91,6 +92,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton(_ => new Func<Configuration.HiddenConfig>(() => JellyPlayPlugin.Instance!.Configuration.Hidden));
         serviceCollection.AddSingleton(_ => new Func<Configuration.VideoBookmarksConfig>(() => JellyPlayPlugin.Instance!.Configuration.VideoBookmarks));
         serviceCollection.AddSingleton(_ => new Func<Configuration.SocialConfig>(() => JellyPlayPlugin.Instance!.Configuration.Social));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.MaintenanceConfig>(() => JellyPlayPlugin.Instance!.Configuration.Maintenance));
 
         // Push notifications (plugin is the push server; fire-and-forget).
         // FcmTokenProvider mints OAuth2 tokens for the fcm transport from the
@@ -220,6 +222,12 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<SocialService>();
         serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStopEventArgs>, PlaybackStoppedActivityConsumer>();
         serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.UserDataSaveEventArgs>, UserDataSaveActivityConsumer>();
+
+        // Maintenance Mode (Wave 3.5): window service + 30s scheduler tick
+        // (startup crash recovery included) + the playback-start reminder.
+        serviceCollection.AddSingleton<MaintenanceService>();
+        serviceCollection.AddHostedService<MaintenanceScheduleService>();
+        serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStartEventArgs>, MaintenancePlaybackStartedEvent>();
 
         // Spoiler Guard (Wave 3.1): state service + blur cache, the S1E1
         // playback hook, and the startup-filter middleware wrapping the host

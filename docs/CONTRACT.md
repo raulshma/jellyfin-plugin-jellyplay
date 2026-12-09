@@ -27,7 +27,7 @@ two.
 Feature keys: `settings-sync`, `device-profiles`, `admin-defaults`, `config-backup`,
 `events`, `messages`, `seerr-bridge`, `newsletter`, `ratings`, `omdb-awards`, `custom-rows`,
 `seasonal-rows`, `hero`, `anime-markers`, `recommendations`, `user-ratings`, `bookmarks`,
-`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`, `video-bookmarks`, `user-reviews`, `activity-feed`.
+`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`, `video-bookmarks`, `user-reviews`, `activity-feed`, `maintenance-mode`.
 Keys are removed (not emptied) when the module is unconfigured (e.g. no Seerr URL/key);
 `arr-bridge`/`shoko` are database-backed — they appear only once an enabled instance of
 the kind exists in the plugin's server store.
@@ -595,6 +595,29 @@ POST   jellyplay/reviews                      body { itemId, rating?, body? } �
 DELETE jellyplay/reviews/{id}                 → 204/404 — the author's own review
 DELETE jellyplay/reviews/admin/{id} [admin]   → 204/404 — any author's review
 GET    jellyplay/activity?limit=&since=       → { activity: [{ id, userId, userName, itemId, itemName, kind: watched|favorited|reviewed, detail?, ts }] } — viewer-filtered, newest first, limit capped at 200
+```
+
+## Maintenance Mode (`maintenance-mode`)
+
+Manual and daily-scheduled maintenance windows live in the plugin database
+(schema v15: `maintenance_state` + the crash-safe `maintenance_lock_journal`).
+While a window is active, targeted non-admin accounts lock per `lockMode`
+(`accounts` = IsDisabled, `remote` = EnableRemoteAccess off, `both`) —
+admins never lock. Each target's pre-lock policy facts journal BEFORE its
+lock lands; unlocking (window end, clear, or startup recovery after a
+crash) restores exactly those facts and consumes the rows. A 30s scheduler
+tick opens/closes windows on time (daily windows are local wall-clock
+minute ranges and may cross midnight); transitions broadcast
+`maintenance` on the events stream, and non-admin playback starts during a
+window get a `maintenance-reminder` at most once per 15 minutes. Message
+templates render `{countdown}` (human remaining span) and `{ends_at}`
+(local timestamp).
+
+```
+GET    jellyplay/maintenance/public                → { active, message, endsAt?, mode } — anonymous (login screen)
+GET    jellyplay/maintenance                       → { state: { active, mode, message, endsAt?, dailyStartMinute?, dailyEndMinute?, lockMode?, lockedCount } }
+POST   jellyplay/maintenance            [admin]    body { enabled, mode: manual|daily, message?, endsAt?, dailyStartMinute?, dailyEndMinute?, lockMode?: accounts|remote|both, userIds? } → { state } | 400 {error: "invalid-maintenance-window"} — empty userIds = all non-admins
+POST   jellyplay/maintenance/clear      [admin]    → { state } — disables the window and restores every journaled account
 ```
 
 ## Newsletter (`newsletter`) — root-level routes (pre-existing client stubs)

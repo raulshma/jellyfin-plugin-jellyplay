@@ -750,4 +750,85 @@
   <data name="ArrMsgProbeFail" xml:space="preserve">
     <value>Unreachable.</value>
   </data>
+  <data name="MaintenanceOpen" xml:space="preserve">
+    <value>Open maintenance mode (manual &amp; daily windows, journaled account locks)</value>
+  </data>
+  <data name="MaintenancePageTitle" xml:space="preserve">
+    <value>JellyPlay maintenance mode</value>
+  </data>
+  <data name="MaintenancePageDescription" xml:space="preserve">
+    <value>Scheduled or manual windows during which non-admin accounts lock. Pre-lock account state is journaled in the plugin database and always restored when the window ends — including after a server crash. Administrators never lock.</value>
+  </data>
+  <data name="MaintenanceSectionWindow" xml:space="preserve">
+    <value>Window</value>
+  </data>
+  <data name="MaintenanceFieldEnabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="MaintenanceFieldMode" xml:space="preserve">
+    <value>Mode</value>
+  </data>
+  <data name="MaintenanceModeManual" xml:space="preserve">
+    <value>Manual (until a time)</value>
+  </data>
+  <data name="MaintenanceModeDaily" xml:space="preserve">
+    <value>Daily window</value>
+  </data>
+  <data name="MaintenanceFieldLockMode" xml:space="preserve">
+    <value>Lock</value>
+  </data>
+  <data name="MaintenanceLockBoth" xml:space="preserve">
+    <value>Accounts + remote access</value>
+  </data>
+  <data name="MaintenanceLockAccounts" xml:space="preserve">
+    <value>Accounts only</value>
+  </data>
+  <data name="MaintenanceLockRemote" xml:space="preserve">
+    <value>Remote access only</value>
+  </data>
+  <data name="MaintenanceFieldMessage" xml:space="preserve">
+    <value>Message (supports {countdown} and {ends_at})</value>
+  </data>
+  <data name="MaintenanceFieldEndsAt" xml:space="preserve">
+    <value>Ends at (manual)</value>
+  </data>
+  <data name="MaintenanceFieldDailyStart" xml:space="preserve">
+    <value>Daily from</value>
+  </data>
+  <data name="MaintenanceFieldDailyEnd" xml:space="preserve">
+    <value>Daily until</value>
+  </data>
+  <data name="MaintenanceFieldUsers" xml:space="preserve">
+    <value>Target user ids (comma-separated, blank = all non-admins)</value>
+  </data>
+  <data name="MaintenanceSave" xml:space="preserve">
+    <value>Save window</value>
+  </data>
+  <data name="MaintenanceClear" xml:space="preserve">
+    <value>Clear &amp; restore accounts</value>
+  </data>
+  <data name="MaintenanceStateActive" xml:space="preserve">
+    <value>Maintenance active</value>
+  </data>
+  <data name="MaintenanceStateInactive" xml:space="preserve">
+    <value>No maintenance window is active</value>
+  </data>
+  <data name="MaintenanceStateLocked" xml:space="preserve">
+    <value>{0} accounts locked</value>
+  </data>
+  <data name="MaintenanceSaved" xml:space="preserve">
+    <value>Maintenance window saved</value>
+  </data>
+  <data name="MaintenanceCleared" xml:space="preserve">
+    <value>Maintenance cleared — accounts restored</value>
+  </data>
+  <data name="MaintenanceLoadFailed" xml:space="preserve">
+    <value>Could not load maintenance state</value>
+  </data>
+  <data name="MaintenanceSaveFailed" xml:space="preserve">
+    <value>Could not save the maintenance window</value>
+  </data>
+  <data name="MaintenanceClearFailed" xml:space="preserve">
+    <value>Could not clear maintenance</value>
+  </data>
 </root>

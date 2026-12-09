@@ -418,3 +418,32 @@ public sealed record ActivityFeedRow(
     string Kind,
     string? Detail,
     long Ts);
+
+/// <summary>
+/// The single maintenance window row (schema v15): Mode manual|daily;
+/// manual ends at EndsAt (0 = open-ended), daily runs
+/// [DailyStartMinute, DailyEndMinute) local minutes (may cross midnight).
+/// LockMode: accounts | remote | both. UserIdsJson empty = all non-admins.
+/// </summary>
+public sealed record MaintenanceStateRow(
+    bool Enabled,
+    string Mode,
+    string Message,
+    long EndsAt,
+    int DailyStartMinute,
+    int DailyEndMinute,
+    string LockMode,
+    string UserIdsJson,
+    long UpdatedAt);
+
+/// <summary>
+/// One crash-recovery journal row (schema v15): the target's pre-lock
+/// policy facts. Written before any lock applies; consumed (and deleted)
+/// by the matching restore — a restart with rows present and no active
+/// window restores from here, so a crash mid-window never strands users.
+/// </summary>
+public sealed record MaintenanceLockRow(
+    string UserId,
+    bool WasDisabled,
+    bool WasRemoteEnabled,
+    long LockedAt);

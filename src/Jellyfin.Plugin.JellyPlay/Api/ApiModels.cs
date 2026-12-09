@@ -742,3 +742,38 @@ public sealed record ActivityEntryDto(
     string Kind,
     string? Detail,
     long Ts);
+
+// ---------------------------------------------------------------------------
+// Maintenance Mode (jellyplay/maintenance*, Wave 3.5)
+// ---------------------------------------------------------------------------
+
+/// <summary>The evaluated maintenance state as clients see it (message already rendered).</summary>
+public sealed record MaintenanceStateDto(
+    bool Active,
+    string Mode,
+    string Message,
+    long? EndsAt,
+    int? DailyStartMinute,
+    int? DailyEndMinute,
+    string? LockMode,
+    int LockedCount);
+
+/// <summary>Admin window write body. EndsAt 0/absent = open-ended (manual); daily fields are local minutes-of-day.</summary>
+public sealed class MaintenanceRequest
+{
+    public bool Enabled { get; set; }
+
+    public string Mode { get; set; } = "manual";
+
+    public string? Message { get; set; }
+
+    public long? EndsAt { get; set; }
+
+    public int? DailyStartMinute { get; set; }
+
+    public int? DailyEndMinute { get; set; }
+
+    public string? LockMode { get; set; }
+
+    public List<string>? UserIds { get; set; }
+}

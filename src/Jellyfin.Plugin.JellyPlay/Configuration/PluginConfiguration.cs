@@ -34,6 +34,8 @@ public class PluginConfiguration : BasePluginConfiguration
     public VideoBookmarksConfig VideoBookmarks { get; set; } = new();
 
     public SocialConfig Social { get; set; } = new();
+
+    public MaintenanceConfig Maintenance { get; set; } = new();
 }
 
 public class EventsConfig
@@ -401,4 +403,16 @@ public class SocialConfig
 
     /// <summary>Non-admin viewers see only their own activity rows.</summary>
     public bool ActivityFeedOwnOnlyForNonAdmins { get; set; }
+}
+
+/// <summary>
+/// Maintenance Mode (Wave 3.5): manual + daily-scheduled windows during
+/// which non-admin accounts (or their remote access) lock, with a
+/// crash-safe SQLite lock journal so pre-lock account state always
+/// restores. The `maintenance-mode` key advertises only while enabled.
+/// </summary>
+public class MaintenanceConfig
+{
+    /// <summary>Master switch; off removes the "maintenance-mode" capability key and the scheduler stands down.</summary>
+    public bool Enabled { get; set; } = true;
 }

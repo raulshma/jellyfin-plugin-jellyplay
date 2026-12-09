@@ -46,5 +46,6 @@ public static class JellyPlayContract
         public const string VideoBookmarks = "video-bookmarks";
         public const string UserReviews = "user-reviews";
         public const string ActivityFeed = "activity-feed";
+        public const string MaintenanceMode = "maintenance-mode";
     }
 }
