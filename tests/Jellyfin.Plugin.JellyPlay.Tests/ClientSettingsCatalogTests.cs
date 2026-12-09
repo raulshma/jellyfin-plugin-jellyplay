@@ -98,6 +98,9 @@ public sealed class ClientSettingsCatalogTests
                 "autoplay_episode_limit",
                 "pause_screensaver_after_minutes",
                 "next_up_button_preroll_sec",
+                // Wave 1.3 pause-details delay (0–60 s) — its bound landed with
+                // the artifact regen but this pin was missed; caught in Wave 2.3.
+                "pause_details_delay_seconds",
                 "reader_font_size_px",
                 "reader_line_height_pct",
                 "reader_margin_pct",
