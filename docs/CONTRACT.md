@@ -736,6 +736,27 @@ POST   jellyplay/translation                body { text, target } → { result: 
 GET    jellyplay/translation/languages      → { languages: [string] }
 ```
 
+## Leaving Soon (`leaving-soon`)
+
+Maintainerr + Reclaimerr removal watch (schema v22: `leaving_soon_entries`).
+`RefreshLeavingSoonTagsTask` (daily) re-snapshots dated removals —
+Maintainerr delete times computed as addDate + `deleteAfterDays`,
+Reclaimerr from its `/api/v1/leaving-soon` feed — resolves Jellyfin ids,
+and patches the tag-cache Leaving fact per item (status tier 1 on
+posters). Actions address the governing provider (collection/candidate):
+Maintainerr keep = remove-from-collection, postpone = `/postpone`;
+Reclaimerr keep = protect/cancel-schedule, postpone = postpone/reschedule,
+user removal requests ride the trusted-proxy header when configured.
+
+```
+GET    jellyplay/leaving-soon                → { entries: [{ itemKey, jellyfinItemId?, title, leavesAt, providerKey, sizeBytes }], totalReclaimableBytes }
+POST   jellyplay/leaving-soon/refresh        → { count }
+POST   jellyplay/leaving-soon/keep           body { jellyfinItemId } → 204/404
+POST   jellyplay/leaving-soon/postpone       body { jellyfinItemId, days? } → 204 | 400 {error: "invalid-postpone-days"} | 404
+POST   jellyplay/leaving-soon/mark           body { jellyfinItemId } → 204/404 (Maintainerr manual collection)
+POST   jellyplay/leaving-soon/request-removal body { jellyfinItemId, reason? } → 204/404 (Reclaimerr user request)
+```
+
 ## Newsletter (`newsletter`) — root-level routes (pre-existing client stubs)
 
 ```

@@ -280,6 +280,9 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<Services.Reviews.AniListReviewsService>();
         serviceCollection.AddSingleton<Services.Reviews.TranslationService>();
 
+        // Leaving Soon (Wave 4.3): Maintainerr/Reclaimerr snapshot + actions.
+        serviceCollection.AddSingleton<Services.LeavingSoon.LeavingSoonService>();
+
         // Wikidata awards + chart ribbons (Wave 4.3).
         serviceCollection.AddSingleton<Services.Ratings.WikidataAwardsService>();
         serviceCollection.AddSingleton<Services.Ratings.AwardRibbonsService>();

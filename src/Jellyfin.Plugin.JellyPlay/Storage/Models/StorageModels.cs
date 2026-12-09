@@ -522,6 +522,18 @@ public sealed record WikidataAwardsCacheRow(
     string PayloadJson,
     long FetchedAt);
 
+/// <summary>One leaving-soon snapshot row (schema v22).</summary>
+public sealed record LeavingSoonEntryRow(
+    string ProviderKey,
+    string CandidateKey,
+    string? ExternalId,
+    string ItemKey,
+    string? JellyfinItemId,
+    string Title,
+    long LeavesAt,
+    long SizeBytes,
+    long UpdatedAt);
+
 public sealed record MatroskaLanguageRow(
     string PathHash,
     string Path,

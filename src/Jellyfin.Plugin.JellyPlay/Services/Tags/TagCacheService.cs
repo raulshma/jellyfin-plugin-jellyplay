@@ -174,6 +174,24 @@ public sealed class TagCacheService
         return item is null ? null : await BuildEntryAsync(item, cancellationToken);
     }
 
+    /// <summary>
+    /// Patches the Leaving fact (status tier 1) on one cached entry without
+    /// a rebuild (Wave 4.3): the leaving-soon sweep owns this facet.
+    /// </summary>
+    public void PatchLeaving(string itemId, TagLeavingDto? leaving)
+    {
+        var row = _db.GetTagCache(itemId);
+        if (row is null)
+        {
+            return;
+        }
+
+        var entry = Deserialize(row.PayloadJson) with { Leaving = leaving };
+        _db.UpsertTagCache(new TagCacheRow(
+            entry.ItemId, entry.Type, entry.TmdbId, entry.SeriesId,
+            JsonSerializer.Serialize(entry, PayloadOptions), entry.Revision, entry.Revision));
+    }
+
     /// <summary>Drops one item's cached entry (library removal hook).</summary>
     public bool Invalidate(string itemId) => _db.DeleteTagCache(itemId);
 

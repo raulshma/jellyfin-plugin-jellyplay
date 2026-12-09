@@ -971,6 +971,26 @@ public sealed class TranslationRequest
 /// <summary>Translation result.</summary>
 public sealed record TranslationResultDto(string Translated, string Target);
 
+/// <summary>One dated removal from the leaving-soon snapshot (soonest first).</summary>
+public sealed record LeavingSoonEntryDto(
+    string ItemKey,
+    string? JellyfinItemId,
+    string Title,
+    long LeavesAt,
+    string ProviderKey,
+    long SizeBytes);
+
+/// <summary>Leaving-soon action body (keep / postpone / request removal by Jellyfin item id).</summary>
+public sealed class LeavingSoonActionRequest
+{
+    public string JellyfinItemId { get; set; } = string.Empty;
+
+    /// <summary>Postpone length in days; null/0 = reset the timer (Maintainerr) / +30d (Reclaimerr ask).</summary>
+    public int? Days { get; set; }
+
+    public string? Reason { get; set; }
+}
+
 /// <summary>Admin look-override write body.</summary>
 public sealed class TagLookOverrideRequest
 {

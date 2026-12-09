@@ -26,7 +26,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     public const string BaseProfile = "";
 
     /// <summary>The schema version produced by this build's DDL + migrations.</summary>
-    public const int CurrentSchemaVersion = 21;
+    public const int CurrentSchemaVersion = 22;
 
     private const string SettingsTable = "settings";
     private const string ChangeLogTable = "change_log";
@@ -64,6 +64,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     private const string DtddCatalogTable = "dtdd_catalog";
     private const string WikidataAwardsCacheTable = "wikidata_awards_cache";
     private const string TranslationCacheTable = "translation_cache";
+    private const string LeavingSoonEntriesTable = "leaving_soon_entries";
 
     /// <summary>Canonical sync-history read surface, shared by every history select (a schema change touches this once).</summary>
     private const string SyncHistoryColumns =
@@ -490,6 +491,26 @@ public sealed partial class JellyPlayDatabase : IDisposable
                     Target TEXT NOT NULL,
                     Translated TEXT NOT NULL,
                     FetchedAt INTEGER NOT NULL)"
+            ])),
+        (22, "leaving_soon_entries",
+            connection => connection.RunQueries(
+            [
+                // Leaving Soon snapshot (Wave 4.3): dated removals from
+                // Maintainerr/Reclaimerr refreshed by the daily sweep;
+                // ProviderKey prefixes the governing collection/candidate.
+                $@"create table if not exists {LeavingSoonEntriesTable} (
+                    ProviderKey TEXT NOT NULL,
+                    CandidateKey TEXT NOT NULL,
+                    ExternalId TEXT NULL,
+                    ItemKey TEXT NOT NULL,
+                    JellyfinItemId TEXT NULL,
+                    Title TEXT NOT NULL,
+                    LeavesAt INTEGER NOT NULL,
+                    SizeBytes INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL,
+                    primary key (ProviderKey, ItemKey, CandidateKey))",
+                $"create index if not exists idx_{LeavingSoonEntriesTable}_leaves on {LeavingSoonEntriesTable}(LeavesAt)",
+                $"create index if not exists idx_{LeavingSoonEntriesTable}_jellyfin on {LeavingSoonEntriesTable}(JellyfinItemId)"
             ]))
     ];
 
