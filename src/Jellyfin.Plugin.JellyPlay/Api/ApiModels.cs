@@ -787,3 +787,95 @@ public sealed class MaintenanceRequest
 
     public List<string>? UserIds { get; set; }
 }
+
+// ---------------------------------------------------------------------------
+// Extended media tags (jellyplay/tag-cache*, Wave 4.1)
+// ---------------------------------------------------------------------------
+
+/// <summary>One named-rating chip fact (community/critic/MDBList sources + household average) in its native scale.</summary>
+public sealed record TagNamedRatingDto(string Source, double Value, int ScaleMax, int? Votes);
+
+/// <summary>One logo-tag fact: a network, studio or streaming-provider display name.</summary>
+public sealed record TagLogoDto(string Label, string Kind);
+
+/// <summary>Quality-group stream facts for one item (selected or aggregated version).</summary>
+public sealed record TagStreamFactsDto(
+    string? Resolution,
+    bool Interlaced,
+    string? Source,
+    string? Edition,
+    int Versions,
+    IReadOnlyList<string> VideoCodecs,
+    IReadOnlyList<string> HdrFormats,
+    IReadOnlyList<string> AudioCodecs,
+    long? RuntimeTicks,
+    string? AspectRatio,
+    double? FrameRate,
+    long? BitrateBps,
+    bool Is3D,
+    bool MixedQuality);
+
+/// <summary>People-tag facts for a Person item (age/death/birthplace); null for media items.</summary>
+public sealed record TagPeopleDto(
+    int? Age,
+    long? DeathDate,
+    string? BirthPlace,
+    int? AgeAtRelease);
+
+/// <summary>Leaving-soon fact (status tier 1), populated by the leaving-soon refresh (Wave 4.3).</summary>
+public sealed record TagLeavingDto(long LeavesAt, string ProviderKey);
+
+/// <summary>
+/// One precomputed tag-cache entry: every tag group for one item in one
+/// payload, so clients render poster overlays with zero per-card queries.
+/// </summary>
+public sealed record TagCacheEntryDto(
+    string ItemId,
+    string Type,
+    string? TmdbId,
+    string? SeriesTmdbId,
+    int? SeasonNumber,
+    int? EpisodeNumber,
+    string? SeriesId,
+    string? LibraryId,
+    IReadOnlyList<string> Genres,
+    double? CommunityRating,
+    double? CriticRating,
+    string? OfficialRating,
+    IReadOnlyList<TagNamedRatingDto> NamedRatings,
+    IReadOnlyList<string> Awards,
+    IReadOnlyList<TagLogoDto> Logos,
+    IReadOnlyList<string> AudioLanguages,
+    IReadOnlyList<string> PartialAudioLanguages,
+    IReadOnlyList<string> SubtitleLanguages,
+    IReadOnlyList<string> SdhSubtitleLanguages,
+    TagStreamFactsDto? Stream,
+    string? Status,
+    long? DateCreated,
+    long? PremiereDate,
+    long? LatestEpisodeAdded,
+    long? LatestEpisodeAired,
+    long? NextEpisodePremiere,
+    int? SeasonPremiereSeason,
+    long? SeasonPremiereAired,
+    bool? EpisodeIsLast,
+    IReadOnlyList<string> CustomTags,
+    TagPeopleDto? People,
+    TagLeavingDto? Leaving,
+    string? LookJson,
+    long Revision);
+
+/// <summary>One admin look override as clients/admins see it (scope "item" | "series").</summary>
+public sealed record TagLookOverrideDto(string ItemId, string Scope, string LookJson, long UpdatedAt, string UpdatedBy);
+
+/// <summary>Admin look-override write body.</summary>
+public sealed class TagLookOverrideRequest
+{
+    public string ItemId { get; set; } = string.Empty;
+
+    /// <summary>"item" (this item only) or "series" (the whole series subtree).</summary>
+    public string Scope { get; set; } = "item";
+
+    /// <summary>Opaque client look payload (layout/density/scale JSON the client interprets).</summary>
+    public string LookJson { get; set; } = string.Empty;
+}

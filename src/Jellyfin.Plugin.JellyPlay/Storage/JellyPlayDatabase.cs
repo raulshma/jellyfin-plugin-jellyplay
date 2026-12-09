@@ -26,7 +26,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     public const string BaseProfile = "";
 
     /// <summary>The schema version produced by this build's DDL + migrations.</summary>
-    public const int CurrentSchemaVersion = 16;
+    public const int CurrentSchemaVersion = 17;
 
     private const string SettingsTable = "settings";
     private const string ChangeLogTable = "change_log";
@@ -56,6 +56,9 @@ public sealed partial class JellyPlayDatabase : IDisposable
     private const string MaintenanceStateTable = "maintenance_state";
     private const string MaintenanceLockTable = "maintenance_lock_journal";
     private const string WatchlistRetentionTable = "watchlist_retention";
+    private const string TagCacheTable = "tag_cache";
+    private const string TagLookOverridesTable = "tag_look_overrides";
+    private const string MatroskaLanguageCacheTable = "matroska_language_cache";
 
     /// <summary>Canonical sync-history read surface, shared by every history select (a schema change touches this once).</summary>
     private const string SyncHistoryColumns =
@@ -387,6 +390,40 @@ public sealed partial class JellyPlayDatabase : IDisposable
                     Ts INTEGER NOT NULL,
                     primary key (UserId, ItemKey, Source))",
                 $"create index if not exists idx_{WatchlistRetentionTable}_user on {WatchlistRetentionTable}(UserId)"
+            ])),
+        (17, "tag_cache",
+            connection => connection.RunQueries(
+            [
+                // Extended media tags (Wave 4.1): one precomputed payload per
+                // library item (all ten tag groups), served incrementally by
+                // Revision cursor; admin per-item look overrides (cap 500,
+                // enforced by the service); and the Matroska language cache
+                // keyed by file path hash + file ticks.
+                $@"create table if not exists {TagCacheTable} (
+                    ItemId TEXT PRIMARY KEY,
+                    Type TEXT NOT NULL,
+                    TmdbId TEXT NULL,
+                    SeriesId TEXT NULL,
+                    PayloadJson TEXT NOT NULL,
+                    Revision INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL)",
+                $"create index if not exists idx_{TagCacheTable}_revision on {TagCacheTable}(Revision)",
+                $"create index if not exists idx_{TagCacheTable}_tmdb on {TagCacheTable}(TmdbId)",
+                $@"create table if not exists {TagLookOverridesTable} (
+                    ItemId TEXT NOT NULL,
+                    Scope TEXT NOT NULL,
+                    LookJson TEXT NOT NULL,
+                    UpdatedAt INTEGER NOT NULL,
+                    UpdatedBy TEXT NOT NULL,
+                    primary key (ItemId, Scope))",
+                $@"create table if not exists {MatroskaLanguageCacheTable} (
+                    PathHash TEXT PRIMARY KEY,
+                    Path TEXT NOT NULL,
+                    AudioLanguagesJson TEXT NOT NULL,
+                    SubtitleLanguagesJson TEXT NOT NULL,
+                    SdhLanguagesJson TEXT NOT NULL,
+                    FileTicks INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL)"
             ]))
     ];
 

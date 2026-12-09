@@ -94,6 +94,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton(_ => new Func<Configuration.SocialConfig>(() => JellyPlayPlugin.Instance!.Configuration.Social));
         serviceCollection.AddSingleton(_ => new Func<Configuration.MaintenanceConfig>(() => JellyPlayPlugin.Instance!.Configuration.Maintenance));
         serviceCollection.AddSingleton(_ => new Func<Configuration.AutomationsConfig>(() => JellyPlayPlugin.Instance!.Configuration.Automations));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.MediaTagsConfig>(() => JellyPlayPlugin.Instance!.Configuration.MediaTags));
 
         // Push notifications (plugin is the push server; fire-and-forget).
         // FcmTokenProvider mints OAuth2 tokens for the fcm transport from the
@@ -258,6 +259,11 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStartEventArgs>, HiddenPlaybackStartedEvent>();
         serviceCollection.AddSingleton<Api.HiddenContentStartupFilter>();
         serviceCollection.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter>(sp => sp.GetRequiredService<Api.HiddenContentStartupFilter>());
+
+        // Extended media tags (Wave 4.1): cache computation service + the
+        // library-change monitor keeping entries fresh between daily rebuilds.
+        serviceCollection.AddSingleton<Services.Tags.TagCacheService>();
+        serviceCollection.AddHostedService<Services.Tags.TagCacheMonitor>();
 
         // Transcodes
         serviceCollection.AddSingleton<TranscodeInsightsService>();

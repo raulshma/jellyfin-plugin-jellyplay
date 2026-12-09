@@ -458,3 +458,42 @@ public sealed record WatchlistRetentionRow(
     string ItemKey,
     string Source,
     long Ts);
+
+/// <summary>
+/// One precomputed tag-cache entry (schema v17): the serialized
+/// <c>TagCacheEntryDto</c> payload for one library item. Revision is the
+/// unix-ms build stamp clients use as their incremental-delta cursor.
+/// </summary>
+public sealed record TagCacheRow(
+    string ItemId,
+    string Type,
+    string? TmdbId,
+    string? SeriesId,
+    string PayloadJson,
+    long Revision,
+    long UpdatedAt);
+
+/// <summary>
+/// One admin per-item tag-look override (schema v17): Scope "item" pins
+/// this item's look; "series" pins the look for the whole series subtree.
+/// </summary>
+public sealed record TagLookOverrideRow(
+    string ItemId,
+    string Scope,
+    string LookJson,
+    long UpdatedAt,
+    string UpdatedBy);
+
+/// <summary>
+/// One Matroska/container language probe result (schema v17), keyed by the
+/// SHA-256 of the file path and validated against the file's last-write
+/// ticks so replaced files re-probe.
+/// </summary>
+public sealed record MatroskaLanguageRow(
+    string PathHash,
+    string Path,
+    string AudioLanguagesJson,
+    string SubtitleLanguagesJson,
+    string SdhLanguagesJson,
+    long FileTicks,
+    long UpdatedAt);

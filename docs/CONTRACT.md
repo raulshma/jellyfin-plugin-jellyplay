@@ -27,7 +27,7 @@ two.
 Feature keys: `settings-sync`, `device-profiles`, `admin-defaults`, `config-backup`,
 `events`, `messages`, `seerr-bridge`, `newsletter`, `ratings`, `omdb-awards`, `custom-rows`,
 `seasonal-rows`, `hero`, `anime-markers`, `recommendations`, `user-ratings`, `bookmarks`,
-`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`, `video-bookmarks`, `user-reviews`, `activity-feed`, `maintenance-mode`, `seerr-automations`.
+`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`, `video-bookmarks`, `user-reviews`, `activity-feed`, `maintenance-mode`, `seerr-automations`, `tag-cache`.
 Keys are removed (not emptied) when the module is unconfigured (e.g. no Seerr URL/key);
 `arr-bridge`/`shoko` are database-backed — they appear only once an enabled instance of
 the kind exists in the plugin's server store.
@@ -639,6 +639,38 @@ GET    jellyplay/arr/progress?keys=tmdb:1,tvdb:2   → { progress: [{ key, fract
 GET    jellyplay/seerrautomation/audit    [admin]  → { audit: [{ jellyfinUserId, jellyfinUsername, jellyfinIsAdmin, hasSeerrAccount, seerrUsername?, seerrPermissions?, mismatch }] }
 POST   jellyplay/seerrautomation/import-users [admin] → { created } — creates Seerr accounts for Jellyfin users missing one (blocked ids skipped)
 POST   jellyplay/seerrautomation/sync-watchlist [admin] → { added, removed } — runs one sync pass for every Jellyfin user
+```
+
+## Extended Media Tags (`tag-cache`)
+
+One precomputed payload per library item (schema v17: `tag_cache`,
+`tag_look_overrides`, `matroska_language_cache`) covering all ten tag
+groups: quality (resolution/source/edition/codecs/HDR/audio TRaSH rank/
+runtime/aspect/fps/bitrate incl. the series aggregation policy),
+genre, language (audio/subtitle/SDH + partial-series coverage), age
+rating, named ratings (community/critic/MDBList native scales), awards,
+status (priority tiers with raw dates), logos (studios), custom rules
+(≤20, genre/tag/library matchers) and people tags on Person items.
+Series/season quality aggregates episodes per `MediaTags.SeriesAggregation`
+(representative|latest|best|shared|mixed). The feed is incremental:
+`since` is the revision cursor (unix-ms build stamp), a
+`filterRevision` mismatch (aggregation/min-resolution/rules changed)
+forces a full snapshot, `knownStrip` carries the client's spoiler-strip
+digest (`stripDigest` in the response names the server's strip config for
+the viewer), and `facets=1` adds resolution/source/status counts.
+Per-user spoiler stripping drops ratings/awards and language+naming
+facts for protected items unless the user revealed those categories.
+Admin look overrides pin a client look payload per item or whole series
+(≤500 keys). A daily rebuild task plus a library-change monitor keep
+entries fresh; `POST tag-cache/rebuild` forces a full pass.
+
+```
+GET    jellyplay/tag-cache/{userId}?since=&filterRevision=&knownStrip=&facets=&limit= → { entries: [tagEntry…], filterRevision, stripDigest, knownStripMatches, full, headRevision, facets? } | 403 {error: "tag-cache-user-mismatch"} — caller or admin only
+GET    jellyplay/tag-cache/item/{itemId}     → { entry } | 404 — cached or built on demand (Person items included)
+GET    jellyplay/tag-cache/look-overrides    [admin] → { overrides: [{ itemId, scope, lookJson, updatedAt, updatedBy }] }
+PUT    jellyplay/tag-cache/look-overrides    [admin] body { itemId, scope: item|series, lookJson } → { entry } | 400 {error: "invalid-look-override"}
+DELETE jellyplay/tag-cache/look-overrides/{itemId}?scope= [admin] → 204/404
+POST   jellyplay/tag-cache/rebuild           [admin] → { built }
 ```
 
 ## Newsletter (`newsletter`) — root-level routes (pre-existing client stubs)

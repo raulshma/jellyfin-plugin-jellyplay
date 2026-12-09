@@ -831,4 +831,31 @@
   <data name="MaintenanceClearFailed" xml:space="preserve">
     <value>Could not clear maintenance</value>
   </data>
+  <data name="TagCachePageTitle" xml:space="preserve">
+    <value>JellyPlay media tags</value>
+  </data>
+  <data name="TagCachePageDescription" xml:space="preserve">
+    <value>Server-computed poster-tag payloads for every library item (quality, genre, language, ratings, awards, status, logos, custom rules). Clients merge these deltas into a local store and render them with zero per-card queries; when this feature is off, clients compute a local subset themselves.</value>
+  </data>
+  <data name="TagCacheRebuild" xml:space="preserve">
+    <value>Rebuild full tag cache</value>
+  </data>
+  <data name="TagCacheStats" xml:space="preserve">
+    <value>Cache head revision, filter revision, admin look overrides</value>
+  </data>
+  <data name="TagCacheStatsValues" xml:space="preserve">
+    <value>{0} / {1} / {2}</value>
+  </data>
+  <data name="TagCacheRebuilt" xml:space="preserve">
+    <value>Tag cache rebuilt: {0} entries</value>
+  </data>
+  <data name="TagCacheRebuildFailed" xml:space="preserve">
+    <value>Tag cache rebuild failed</value>
+  </data>
+  <data name="TagCacheLoadFailed" xml:space="preserve">
+    <value>Could not load tag cache state</value>
+  </data>
+  <data name="TagsOpen" xml:space="preserve">
+    <value>Open media tags (server tag cache, look overrides, rebuild)</value>
+  </data>
 </root>

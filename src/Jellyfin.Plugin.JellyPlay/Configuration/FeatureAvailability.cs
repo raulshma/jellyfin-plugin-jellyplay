@@ -41,7 +41,8 @@ public static class FeatureAvailability
             [JellyPlayContract.Features.ActivityFeed] = c => c.Social.ActivityFeedEnabled,
             [JellyPlayContract.Features.MaintenanceMode] = c => c.Maintenance.Enabled,
             [JellyPlayContract.Features.SeerrAutomations] = c =>
-                c.Automations.Enabled && !string.IsNullOrEmpty(c.Seerr.ServerUrl)
+                c.Automations.Enabled && !string.IsNullOrEmpty(c.Seerr.ServerUrl),
+            [JellyPlayContract.Features.TagCache] = c => c.MediaTags.Enabled
         };
 
     /// <summary>A null configuration removes every conditional feature.</summary>

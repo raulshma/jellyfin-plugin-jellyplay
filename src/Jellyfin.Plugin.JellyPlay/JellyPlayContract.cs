@@ -48,5 +48,6 @@ public static class JellyPlayContract
         public const string ActivityFeed = "activity-feed";
         public const string MaintenanceMode = "maintenance-mode";
         public const string SeerrAutomations = "seerr-automations";
+        public const string TagCache = "tag-cache";
     }
 }

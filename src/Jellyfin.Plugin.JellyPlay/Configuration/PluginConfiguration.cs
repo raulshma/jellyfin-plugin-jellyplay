@@ -38,6 +38,8 @@ public class PluginConfiguration : BasePluginConfiguration
     public MaintenanceConfig Maintenance { get; set; } = new();
 
     public AutomationsConfig Automations { get; set; } = new();
+
+    public MediaTagsConfig MediaTags { get; set; } = new();
 }
 
 public class EventsConfig
@@ -459,4 +461,38 @@ public class AutomationsConfig
 
     /// <summary>Jellyfin user ids excluded from auto-import.</summary>
     public List<string> BlockedUserIds { get; set; } = new();
+}
+
+/// <summary>
+/// Extended media tags (Wave 4.1): the server-side tag cache behind the
+/// clients' poster-tag overlays. Every tag group (quality, genre, language,
+/// age rating, named ratings, awards, status, logos, custom rules, people)
+/// is computed here once from library metadata + media streams, cached in
+/// SQLite, and served incrementally. The `tag-cache` capability key
+/// advertises only while enabled.
+/// </summary>
+public class MediaTagsConfig
+{
+    /// <summary>Master switch; off removes the "tag-cache" capability key and clients fall back to locally computed tags.</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>
+    /// Series/season quality aggregation across episodes:
+    /// representative | latest | best | shared | mixed (best + Mixed indicator).
+    /// </summary>
+    public string SeriesAggregation { get; set; } = "best";
+
+    /// <summary>Minimum resolution gate for the quality group: off | 720p | 1080p | 4K (lower resolutions render no resolution chip).</summary>
+    public string MinimumResolution { get; set; } = "off";
+
+    /// <summary>Maximum logo tags per card (network/studio/provider), clamped 0..4 at the service seam.</summary>
+    public int MaxLogoTags { get; set; } = 2;
+
+    /// <summary>
+    /// Admin custom tag rules as a JSON array (surrogate string so the XML
+    /// config serializer survives — Dictionary members break it): each rule
+    /// { label, icon?, matchGenres[], matchTags[], libraryId? }, at most 20
+    /// rules honored. Empty/invalid JSON = no custom rules.
+    /// </summary>
+    public string CustomRulesJson { get; set; } = "[]";
 }
