@@ -67,6 +67,19 @@
         });
     }
 
+    function apiPut(path, body) {
+        return fetch(window.ApiClient.getUrl(path), {
+            method: 'PUT',
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
+            body: body === undefined ? undefined : JSON.stringify(body)
+        }).then(function (response) {
+            if (!response.ok) {
+                return handleFailure(response);
+            }
+            return response.status === 204 ? null : response.json();
+        });
+    }
+
     // DELETE tolerates 404 (an already-gone target is a successful delete).
     function apiDelete(path) {
         return fetch(window.ApiClient.getUrl(path), { method: 'DELETE', headers: authHeaders() }).then(function (response) {
@@ -118,6 +131,7 @@
         extractErrorDetail: extractErrorDetail,
         apiGet: apiGet,
         apiPost: apiPost,
+        apiPut: apiPut,
         apiDelete: apiDelete,
         fmt: fmt,
         alertFmt: alertFmt,

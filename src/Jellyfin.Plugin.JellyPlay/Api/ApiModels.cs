@@ -991,6 +991,61 @@ public sealed class LeavingSoonActionRequest
     public string? Reason { get; set; }
 }
 
+/// <summary>Server branding as clients see it (custom logo/splash/name overrides).</summary>
+public sealed record BrandingDto(
+    bool Enabled,
+    string? LogoUrl,
+    string? SplashUrl,
+    string? BannerUrl,
+    string? ServerName);
+
+/// <summary>Branding write body (admin).</summary>
+public sealed class BrandingRequest
+{
+    public bool Enabled { get; set; }
+
+    public string? LogoUrl { get; set; }
+
+    public string? SplashUrl { get; set; }
+
+    public string? BannerUrl { get; set; }
+
+    public string? ServerName { get; set; }
+}
+
+/// <summary>One live session row (non-admin viewers get the remote endpoint redacted).</summary>
+public sealed record ActiveSessionDto(
+    string? UserId,
+    string? UserName,
+    string? DeviceName,
+    string? ClientName,
+    string? ItemId,
+    string? ItemName,
+    string? MediaType,
+    string? PlayMethod,
+    IReadOnlyList<string> TranscodeReasons,
+    int? ProgressPercent,
+    bool IsPaused,
+    string? RemoteEndPoint);
+
+/// <summary>One Admin What's New entry (per-setting jump link).</summary>
+public sealed record WhatsNewEntryDto(string Id, string Title, string? SettingKey, string RouteKind, string Version);
+
+/// <summary>One usage-counter row in the admin preview.</summary>
+public sealed record UsageCounterDto(string EventName, string Day, long Count);
+
+/// <summary>Local usage-statistics payload preview (what would be sent, verbatim).</summary>
+public sealed record UsagePreviewDto(
+    IReadOnlyList<UsageCounterDto> Events,
+    long GeneratedAt,
+    string PayloadJson);
+
+/// <summary>Usage event write body (opt-in counters).</summary>
+public sealed class UsageEventRequest
+{
+    public string Name { get; set; } = string.Empty;
+}
+
 /// <summary>Admin look-override write body.</summary>
 public sealed class TagLookOverrideRequest
 {

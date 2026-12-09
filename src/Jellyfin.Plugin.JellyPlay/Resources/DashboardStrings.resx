@@ -858,4 +858,55 @@
   <data name="TagsOpen" xml:space="preserve">
     <value>Open media tags (server tag cache, look overrides, rebuild)</value>
   </data>
+  <data name="BrandingOpen" xml:space="preserve">
+    <value>Open branding (custom logo, splash &amp; server name)</value>
+  </data>
+  <data name="BrandingPageTitle" xml:space="preserve">
+    <value>JellyPlay branding</value>
+  </data>
+  <data name="BrandingPageDescription" xml:space="preserve">
+    <value>Custom server logo, splash and banner shown by JellyPlay clients (login, home header). Assets are proxied same-origin at /jellyplay/branding/assets/&lt;slot&gt;.</value>
+  </data>
+  <data name="BrandingEnabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="BrandingLogo" xml:space="preserve">
+    <value>Logo URL</value>
+  </data>
+  <data name="BrandingSplash" xml:space="preserve">
+    <value>Splash URL</value>
+  </data>
+  <data name="BrandingBanner" xml:space="preserve">
+    <value>Banner URL</value>
+  </data>
+  <data name="BrandingServerName" xml:space="preserve">
+    <value>Server name override</value>
+  </data>
+  <data name="BrandingSave" xml:space="preserve">
+    <value>Save branding</value>
+  </data>
+  <data name="CacheInvalidate" xml:space="preserve">
+    <value>Clear all client caches</value>
+  </data>
+  <data name="BrandingStateOn" xml:space="preserve">
+    <value>Branding is enabled</value>
+  </data>
+  <data name="BrandingStateOff" xml:space="preserve">
+    <value>Branding is off</value>
+  </data>
+  <data name="BrandingSaved" xml:space="preserve">
+    <value>Branding saved</value>
+  </data>
+  <data name="BrandingSaveFailed" xml:space="preserve">
+    <value>Could not save branding</value>
+  </data>
+  <data name="BrandingLoadFailed" xml:space="preserve">
+    <value>Could not load branding</value>
+  </data>
+  <data name="CacheInvalidated" xml:space="preserve">
+    <value>Client caches cleared (epoch {0})</value>
+  </data>
+  <data name="CacheInvalidateFailed" xml:space="preserve">
+    <value>Could not clear client caches</value>
+  </data>
 </root>

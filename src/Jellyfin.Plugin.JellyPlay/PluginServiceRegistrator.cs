@@ -101,6 +101,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton(_ => new Func<Configuration.WikidataConfig>(() => JellyPlayPlugin.Instance!.Configuration.Wikidata));
         serviceCollection.AddSingleton(_ => new Func<Configuration.ReviewsExtraConfig>(() => JellyPlayPlugin.Instance!.Configuration.ReviewsExtra));
         serviceCollection.AddSingleton(_ => new Func<Configuration.LeavingSoonConfig>(() => JellyPlayPlugin.Instance!.Configuration.LeavingSoon));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.UsageStatsConfig>(() => JellyPlayPlugin.Instance!.Configuration.UsageStats));
 
         // Push notifications (plugin is the push server; fire-and-forget).
         // FcmTokenProvider mints OAuth2 tokens for the fcm transport from the
@@ -282,6 +283,15 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
 
         // Leaving Soon (Wave 4.3): Maintainerr/Reclaimerr snapshot + actions.
         serviceCollection.AddSingleton<Services.LeavingSoon.LeavingSoonService>();
+
+        // Server ops (Wave 4.4): branding + asset middleware, cache epoch,
+        // usage counters, live-sessions fold.
+        serviceCollection.AddSingleton<Services.Ops.BrandingService>();
+        serviceCollection.AddSingleton<Services.Ops.CacheInvalidationService>();
+        serviceCollection.AddSingleton<Services.Ops.UsageEventCounterService>();
+        serviceCollection.AddSingleton<Services.Ops.ActiveSessionsService>();
+        serviceCollection.AddSingleton<Api.BrandingAssetStartupFilter>();
+        serviceCollection.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter>(sp => sp.GetRequiredService<Api.BrandingAssetStartupFilter>());
 
         // Wikidata awards + chart ribbons (Wave 4.3).
         serviceCollection.AddSingleton<Services.Ratings.WikidataAwardsService>();

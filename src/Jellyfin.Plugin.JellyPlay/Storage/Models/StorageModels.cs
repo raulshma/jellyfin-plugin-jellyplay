@@ -534,6 +534,18 @@ public sealed record LeavingSoonEntryRow(
     long SizeBytes,
     long UpdatedAt);
 
+/// <summary>The branding singleton row (schema v23).</summary>
+public sealed record BrandingStateRow(
+    bool Enabled,
+    string LogoUrl,
+    string SplashUrl,
+    string BannerUrl,
+    string ServerName,
+    long UpdatedAt);
+
+/// <summary>One daily usage counter row (schema v23).</summary>
+public sealed record UsageCounterRow(string EventName, string Day, long Count);
+
 public sealed record MatroskaLanguageRow(
     string PathHash,
     string Path,

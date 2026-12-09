@@ -55,5 +55,7 @@ public static class JellyPlayContract
         public const string AniListReviews = "anilist-reviews";
         public const string Translation = "translation";
         public const string LeavingSoon = "leaving-soon";
+        public const string Branding = "branding";
+        public const string UsageStats = "usage-stats";
     }
 }

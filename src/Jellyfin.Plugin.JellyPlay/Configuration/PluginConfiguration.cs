@@ -52,6 +52,8 @@ public class PluginConfiguration : BasePluginConfiguration
     public ReviewsExtraConfig ReviewsExtra { get; set; } = new();
 
     public LeavingSoonConfig LeavingSoon { get; set; } = new();
+
+    public UsageStatsConfig UsageStats { get; set; } = new();
 }
 
 public class EventsConfig
@@ -643,4 +645,19 @@ public class LeavingSoonConfig
 
     /// <summary>Trusted-proxy user header name for user-filed deletion requests; empty disables user requests.</summary>
     public string ReclaimerrUserHeader { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// Opt-in usage statistics (Wave 4.4): daily per-event counters clients
+/// increment counter-permitting; the admin preview is always local, and
+/// the payload leaves the server ONLY to the admin-configured endpoint
+/// (never a hardcoded collector). Off by default.
+/// </summary>
+public class UsageStatsConfig
+{
+    /// <summary>Master switch; off removes the "usage-stats" capability key and event posts no-op.</summary>
+    public bool Enabled { get; set; }
+
+    /// <summary>Optional custom collector URL the daily send posts the preview payload to; empty = local-only.</summary>
+    public string EndpointUrl { get; set; } = string.Empty;
 }

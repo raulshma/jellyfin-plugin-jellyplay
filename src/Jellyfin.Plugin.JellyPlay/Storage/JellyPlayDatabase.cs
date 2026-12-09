@@ -26,7 +26,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     public const string BaseProfile = "";
 
     /// <summary>The schema version produced by this build's DDL + migrations.</summary>
-    public const int CurrentSchemaVersion = 22;
+    public const int CurrentSchemaVersion = 23;
 
     private const string SettingsTable = "settings";
     private const string ChangeLogTable = "change_log";
@@ -65,6 +65,9 @@ public sealed partial class JellyPlayDatabase : IDisposable
     private const string WikidataAwardsCacheTable = "wikidata_awards_cache";
     private const string TranslationCacheTable = "translation_cache";
     private const string LeavingSoonEntriesTable = "leaving_soon_entries";
+    private const string BrandingStateTable = "branding_state";
+    private const string CacheInvalidationStateTable = "cache_invalidation_state";
+    private const string UsageCountersTable = "usage_counters";
 
     /// <summary>Canonical sync-history read surface, shared by every history select (a schema change touches this once).</summary>
     private const string SyncHistoryColumns =
@@ -511,6 +514,29 @@ public sealed partial class JellyPlayDatabase : IDisposable
                     primary key (ProviderKey, ItemKey, CandidateKey))",
                 $"create index if not exists idx_{LeavingSoonEntriesTable}_leaves on {LeavingSoonEntriesTable}(LeavesAt)",
                 $"create index if not exists idx_{LeavingSoonEntriesTable}_jellyfin on {LeavingSoonEntriesTable}(JellyfinItemId)"
+            ])),
+        (23, "ops_state",
+            connection => connection.RunQueries(
+            [
+                // Server ops (Wave 4.4): branding singleton, cache
+                // invalidation epoch singleton, and daily usage counters.
+                $@"create table if not exists {BrandingStateTable} (
+                    Id INTEGER PRIMARY KEY CHECK (Id = 1),
+                    Enabled INTEGER NOT NULL DEFAULT 0,
+                    LogoUrl TEXT NOT NULL,
+                    SplashUrl TEXT NOT NULL,
+                    BannerUrl TEXT NOT NULL,
+                    ServerName TEXT NOT NULL,
+                    UpdatedAt INTEGER NOT NULL)",
+                $@"create table if not exists {CacheInvalidationStateTable} (
+                    Id INTEGER PRIMARY KEY CHECK (Id = 1),
+                    Epoch INTEGER NOT NULL DEFAULT 0,
+                    UpdatedAt INTEGER NOT NULL)",
+                $@"create table if not exists {UsageCountersTable} (
+                    EventName TEXT NOT NULL,
+                    Day TEXT NOT NULL,
+                    Count INTEGER NOT NULL,
+                    primary key (EventName, Day))"
             ]))
     ];
 

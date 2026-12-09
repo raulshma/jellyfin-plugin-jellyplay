@@ -50,7 +50,8 @@ public static class FeatureAvailability
             [JellyPlayContract.Features.Translation] = c =>
                 c.ReviewsExtra.TranslationEnabled && !string.IsNullOrEmpty(c.ReviewsExtra.LibreTranslateUrl),
             [JellyPlayContract.Features.LeavingSoon] = c =>
-                !string.IsNullOrEmpty(c.LeavingSoon.MaintainerrUrl) || !string.IsNullOrEmpty(c.LeavingSoon.ReclaimerrUrl)
+                !string.IsNullOrEmpty(c.LeavingSoon.MaintainerrUrl) || !string.IsNullOrEmpty(c.LeavingSoon.ReclaimerrUrl),
+            [JellyPlayContract.Features.UsageStats] = c => c.UsageStats.Enabled
         };
 
     /// <summary>A null configuration removes every conditional feature.</summary>

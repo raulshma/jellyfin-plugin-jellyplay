@@ -133,6 +133,16 @@ public class JellyPlayPlugin : BasePlugin<PluginConfiguration>, IHasWebPages
             {
                 Name = "JellyPlayTags.js",
                 EmbeddedResourcePath = prefix + ".Pages.tags.js"
+            },
+            new PluginPageInfo
+            {
+                Name = "JellyPlayBranding",
+                EmbeddedResourcePath = prefix + ".Pages.branding.html"
+            },
+            new PluginPageInfo
+            {
+                Name = "JellyPlayBranding.js",
+                EmbeddedResourcePath = prefix + ".Pages.branding.js"
             }
         ];
     }

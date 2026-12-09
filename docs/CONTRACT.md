@@ -27,7 +27,7 @@ two.
 Feature keys: `settings-sync`, `device-profiles`, `admin-defaults`, `config-backup`,
 `events`, `messages`, `seerr-bridge`, `newsletter`, `ratings`, `omdb-awards`, `custom-rows`,
 `seasonal-rows`, `hero`, `anime-markers`, `recommendations`, `user-ratings`, `bookmarks`,
-`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`, `video-bookmarks`, `user-reviews`, `activity-feed`, `maintenance-mode`, `seerr-automations`, `tag-cache`, `catch-up`, `dtdd`, `wikidata-awards`, `anilist-reviews`, `translation`, `leaving-soon`.
+`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`, `video-bookmarks`, `user-reviews`, `activity-feed`, `maintenance-mode`, `seerr-automations`, `tag-cache`, `catch-up`, `dtdd`, `wikidata-awards`, `anilist-reviews`, `translation`, `leaving-soon`, `branding`, `usage-stats`.
 Keys are removed (not emptied) when the module is unconfigured (e.g. no Seerr URL/key);
 `arr-bridge`/`shoko` are database-backed — they appear only once an enabled instance of
 the kind exists in the plugin's server store.
@@ -755,6 +755,30 @@ POST   jellyplay/leaving-soon/keep           body { jellyfinItemId } → 204/404
 POST   jellyplay/leaving-soon/postpone       body { jellyfinItemId, days? } → 204 | 400 {error: "invalid-postpone-days"} | 404
 POST   jellyplay/leaving-soon/mark           body { jellyfinItemId } → 204/404 (Maintainerr manual collection)
 POST   jellyplay/leaving-soon/request-removal body { jellyfinItemId, reason? } → 204/404 (Reclaimerr user request)
+```
+
+## Server Ops: Branding, Cache Epoch, What's New, Usage (`branding`, `usage-stats`)
+
+Schema v23 ops state: the branding singleton, the cache-invalidation
+epoch, and daily usage counters. Branding assets are proxied same-origin
+at `/jellyplay/branding/assets/{logo|splash|banner}` by a startup-filter
+middleware. `POST admin/cache/invalidate` bumps the epoch and broadcasts
+`cache-invalidated {epoch}` on the events stream; clients compare
+`GET cache/epoch` at connect and wipe on mismatch. Usage counters are
+opt-in (`UsageStats.Enabled`); the preview is always local and the daily
+send task posts only to the admin-configured `UsageStats.EndpointUrl`.
+
+```
+GET    jellyplay/branding                        → { branding: { enabled, logoUrl?, splashUrl?, bannerUrl?, serverName? } }
+GET    jellyplay/branding/public                 → { branding: {...} } (anonymous — login screen)
+PUT    jellyplay/branding                [admin] body { enabled, logoUrl?, splashUrl?, bannerUrl?, serverName? } → { branding }
+GET    jellyplay/sessions/active                 → { sessions: [{ userId?, userName?, deviceName?, clientName?, itemId?, itemName?, mediaType?, playMethod?, transcodeReasons[], progressPercent?, isPaused, remoteEndPoint? }] } — remoteEndPoint redacted (null) for non-admins
+GET    jellyplay/cache/epoch                     → { epoch }
+POST   jellyplay/admin/cache/invalidate  [admin] → { epoch } (+ SSE cache-invalidated broadcast)
+GET    jellyplay/admin/whatsnew          [admin] → { entries: [{ id, title, settingKey?, routeKind, version }] }
+GET    jellyplay/admin/usage/preview     [admin] → { preview: { events: [{ eventName, day, count }], generatedAt, payloadJson } }
+POST   jellyplay/admin/usage/send        [admin] → { sent }
+POST   jellyplay/usage/event                     body { name } → 204 (opt-in counters)
 ```
 
 ## Newsletter (`newsletter`) — root-level routes (pre-existing client stubs)
