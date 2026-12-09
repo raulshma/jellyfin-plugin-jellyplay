@@ -4782,6 +4782,14 @@
         },
         {
             "ns": "prefs",
+            "key": "dtdd_tracked_triggers",
+            "label": "Dtdd Tracked Triggers",
+            "description": "",
+            "group": "Library",
+            "valueType": "string"
+        },
+        {
+            "ns": "prefs",
             "key": "media_tag_config",
             "label": "Media Tag Config",
             "description": "",
