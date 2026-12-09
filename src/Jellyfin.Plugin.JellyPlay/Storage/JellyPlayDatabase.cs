@@ -26,7 +26,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     public const string BaseProfile = "";
 
     /// <summary>The schema version produced by this build's DDL + migrations.</summary>
-    public const int CurrentSchemaVersion = 13;
+    public const int CurrentSchemaVersion = 14;
 
     private const string SettingsTable = "settings";
     private const string ChangeLogTable = "change_log";
@@ -51,6 +51,8 @@ public sealed partial class JellyPlayDatabase : IDisposable
     private const string SpoilerOverridesTable = "spoiler_guard_overrides";
     private const string HiddenContentTable = "hidden_content";
     private const string VideoBookmarksTable = "video_bookmarks";
+    private const string UserReviewsTable = "user_reviews";
+    private const string ActivityFeedTable = "activity_feed";
 
     /// <summary>Canonical sync-history read surface, shared by every history select (a schema change touches this once).</summary>
     private const string SyncHistoryColumns =
@@ -319,6 +321,33 @@ public sealed partial class JellyPlayDatabase : IDisposable
                 $"create index if not exists idx_{VideoBookmarksTable}_user_item on {VideoBookmarksTable}(UserId, ItemId, TimestampTicks)",
                 $"create index if not exists idx_{VideoBookmarksTable}_user_tmdb on {VideoBookmarksTable}(UserId, TmdbId)",
                 $"create index if not exists idx_{VideoBookmarksTable}_user_tvdb on {VideoBookmarksTable}(UserId, TvdbId)"
+            ])),
+        (14, "social_reviews_activity",
+            connection => connection.RunQueries(
+            [
+                // Household reviews + activity feed (Wave 3.4): one review
+                // per (user, item); the feed is an append-only sighting log
+                // pruned to the newest rows by the service.
+                $@"create table if not exists {UserReviewsTable} (
+                    Id TEXT PRIMARY KEY,
+                    UserId TEXT NOT NULL,
+                    ItemId TEXT NOT NULL,
+                    Rating REAL NULL,
+                    Body TEXT NOT NULL,
+                    CreatedAt INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL,
+                    unique (UserId, ItemId))",
+                $"create index if not exists idx_{UserReviewsTable}_item on {UserReviewsTable}(ItemId, CreatedAt)",
+                $@"create table if not exists {ActivityFeedTable} (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    UserId TEXT NOT NULL,
+                    ItemId TEXT NOT NULL,
+                    ItemName TEXT NOT NULL,
+                    Kind TEXT NOT NULL,
+                    Detail TEXT NULL,
+                    Ts INTEGER NOT NULL)",
+                $"create index if not exists idx_{ActivityFeedTable}_ts on {ActivityFeedTable}(Ts desc)",
+                $"create index if not exists idx_{ActivityFeedTable}_user_ts on {ActivityFeedTable}(UserId, Ts desc)"
             ]))
     ];
 

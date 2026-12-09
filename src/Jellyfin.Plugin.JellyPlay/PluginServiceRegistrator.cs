@@ -13,6 +13,7 @@ using Jellyfin.Plugin.JellyPlay.Services.Recommendations;
 using Jellyfin.Plugin.JellyPlay.Services.Rows;
 using Jellyfin.Plugin.JellyPlay.Services.Seerr;
 using Jellyfin.Plugin.JellyPlay.Services.Hidden;
+using Jellyfin.Plugin.JellyPlay.Services.Social;
 using Jellyfin.Plugin.JellyPlay.Services.Settings;
 using Jellyfin.Plugin.JellyPlay.Services.Spoiler;
 using Jellyfin.Plugin.JellyPlay.Services.Transcodes;
@@ -89,6 +90,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton(_ => new Func<Configuration.SpoilerConfig>(() => JellyPlayPlugin.Instance!.Configuration.Spoiler));
         serviceCollection.AddSingleton(_ => new Func<Configuration.HiddenConfig>(() => JellyPlayPlugin.Instance!.Configuration.Hidden));
         serviceCollection.AddSingleton(_ => new Func<Configuration.VideoBookmarksConfig>(() => JellyPlayPlugin.Instance!.Configuration.VideoBookmarks));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.SocialConfig>(() => JellyPlayPlugin.Instance!.Configuration.Social));
 
         // Push notifications (plugin is the push server; fire-and-forget).
         // FcmTokenProvider mints OAuth2 tokens for the fcm transport from the
@@ -212,6 +214,12 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<BookmarkService>();
         serviceCollection.AddSingleton<UserRatingsService>();
         serviceCollection.AddSingleton<VideoBookmarkService>();
+
+        // Household social (Wave 3.4): reviews + activity feed state, the
+        // playback-stop sighting, and the favorite-save sighting.
+        serviceCollection.AddSingleton<SocialService>();
+        serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStopEventArgs>, PlaybackStoppedActivityConsumer>();
+        serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.UserDataSaveEventArgs>, UserDataSaveActivityConsumer>();
 
         // Spoiler Guard (Wave 3.1): state service + blur cache, the S1E1
         // playback hook, and the startup-filter middleware wrapping the host

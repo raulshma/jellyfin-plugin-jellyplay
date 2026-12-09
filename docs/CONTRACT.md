@@ -27,7 +27,7 @@ two.
 Feature keys: `settings-sync`, `device-profiles`, `admin-defaults`, `config-backup`,
 `events`, `messages`, `seerr-bridge`, `newsletter`, `ratings`, `omdb-awards`, `custom-rows`,
 `seasonal-rows`, `hero`, `anime-markers`, `recommendations`, `user-ratings`, `bookmarks`,
-`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`, `video-bookmarks`.
+`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`, `video-bookmarks`, `user-reviews`, `activity-feed`.
 Keys are removed (not emptied) when the module is unconfigured (e.g. no Seerr URL/key);
 `arr-bridge`/`shoko` are database-backed — they appear only once an enabled instance of
 the kind exists in the plugin's server store.
@@ -575,6 +575,26 @@ DELETE jellyplay/video-bookmarks/{id}             → 204/404
 POST   jellyplay/video-bookmarks/merge            body { ids: [...] } → { entry } | 404 — earliest-created survives
 POST   jellyplay/video-bookmarks/offset           body { ids?, itemId?, deltaTicks } → { bookmarks: [...] } — ids empty + itemId set shifts that item's pins
 POST   jellyplay/video-bookmarks/{id}/relink      body { itemId, tmdbId?, tvdbId? } → { entry } | 400/404
+```
+
+## Household Reviews & Activity Feed (`user-reviews`, `activity-feed`)
+
+Shared reviews and a household sighting log live in the plugin database
+(schema v14: `user_reviews`, `activity_feed`). One review per (user, item):
+rating 1.0–5.0 in 0.5 steps and/or body ≤ 2,000 chars; reviews from
+disabled/deleted authors hide from other viewers when configured, and the
+optional ×2 mirror writes the author's Jellyfin rating (0–10). The feed
+records watched sightings (playback stop at ≥5% runtime), favorites
+(user-data saves carrying IsFavorite, de-duped hourly), and review writes;
+non-admin viewers see only their own rows when `ActivityFeedOwnOnlyForNonAdmins`
+is on. Rows prune to the newest 5,000.
+
+```
+GET    jellyplay/reviews?itemId=              → { reviews: [{ id, userId, userName, itemId, rating?, body, createdAt, updatedAt }], householdAverage? } — householdAverage is the visible mean ×2 (/10), null when unrated
+POST   jellyplay/reviews                      body { itemId, rating?, body? } → { entry } | 400 {error: "invalid-review"}
+DELETE jellyplay/reviews/{id}                 → 204/404 — the author's own review
+DELETE jellyplay/reviews/admin/{id} [admin]   → 204/404 — any author's review
+GET    jellyplay/activity?limit=&since=       → { activity: [{ id, userId, userName, itemId, itemName, kind: watched|favorited|reviewed, detail?, ts }] } — viewer-filtered, newest first, limit capped at 200
 ```
 
 ## Newsletter (`newsletter`) — root-level routes (pre-existing client stubs)

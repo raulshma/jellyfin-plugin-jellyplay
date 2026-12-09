@@ -390,3 +390,31 @@ public sealed record VideoBookmarkRow(
     int? EpisodeNumber,
     long CreatedAt,
     long UpdatedAt);
+
+/// <summary>
+/// One household review (schema v14): one per (user, item). Rating is
+/// 1.0–5.0 in 0.5 steps (null = text-only); Body ≤ 2,000 chars (may be
+/// empty for rating-only rows).
+/// </summary>
+public sealed record UserReviewRow(
+    string Id,
+    string UserId,
+    string ItemId,
+    double? Rating,
+    string Body,
+    long CreatedAt,
+    long UpdatedAt);
+
+/// <summary>
+/// One household activity row (schema v14): watched (stop ≥5%), favorited,
+/// or reviewed sightings across the household. Detail carries the review
+/// rating where relevant.
+/// </summary>
+public sealed record ActivityFeedRow(
+    long Id,
+    string UserId,
+    string ItemId,
+    string ItemName,
+    string Kind,
+    string? Detail,
+    long Ts);

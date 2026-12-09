@@ -32,6 +32,8 @@ public class PluginConfiguration : BasePluginConfiguration
     public HiddenConfig Hidden { get; set; } = new();
 
     public VideoBookmarksConfig VideoBookmarks { get; set; } = new();
+
+    public SocialConfig Social { get; set; } = new();
 }
 
 public class EventsConfig
@@ -376,4 +378,27 @@ public class VideoBookmarksConfig
 {
     /// <summary>Master switch; off removes the "video-bookmarks" capability key.</summary>
     public bool Enabled { get; set; } = true;
+}
+
+/// <summary>
+/// Household social layer (Wave 3.4): shared user reviews + the household
+/// activity feed. Each capability key advertises only while its switch is on.
+/// </summary>
+public class SocialConfig
+{
+    public bool ReviewsEnabled { get; set; } = true;
+
+    public bool ActivityFeedEnabled { get; set; } = true;
+
+    /// <summary>Mirror movie/series star ratings (×2 onto Jellyfin's 0–10 scale) into the author's Jellyfin rating.</summary>
+    public bool AlsoSaveReviewRatingToJellyfin { get; set; }
+
+    /// <summary>Hide reviews authored by disabled (or deleted) accounts from other viewers.</summary>
+    public bool HideReviewsFromDisabledUsers { get; set; } = true;
+
+    /// <summary>Hide activity authored by disabled (or deleted) accounts from other viewers.</summary>
+    public bool HideActivityFromDisabledUsers { get; set; } = true;
+
+    /// <summary>Non-admin viewers see only their own activity rows.</summary>
+    public bool ActivityFeedOwnOnlyForNonAdmins { get; set; }
 }

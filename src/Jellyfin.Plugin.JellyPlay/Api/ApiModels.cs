@@ -705,3 +705,40 @@ public sealed class VideoBookmarkRelinkRequest
 
     public string? TvdbId { get; set; }
 }
+
+// ---------------------------------------------------------------------------
+// Household reviews & activity feed (jellyplay/reviews*, jellyplay/activity, Wave 3.4)
+// ---------------------------------------------------------------------------
+
+/// <summary>One household review as clients see it (rating 1.0–5.0 by 0.5, null = text-only).</summary>
+public sealed record UserReviewDto(
+    string Id,
+    string UserId,
+    string UserName,
+    string ItemId,
+    double? Rating,
+    string Body,
+    long CreatedAt,
+    long UpdatedAt,
+    bool Mine = false);
+
+/// <summary>Review write body: rating and/or body (both absent rejects 400).</summary>
+public sealed class UserReviewRequest
+{
+    public string ItemId { get; set; } = string.Empty;
+
+    public double? Rating { get; set; }
+
+    public string? Body { get; set; }
+}
+
+/// <summary>One activity-feed sighting as clients see it.</summary>
+public sealed record ActivityEntryDto(
+    long Id,
+    string UserId,
+    string UserName,
+    string ItemId,
+    string ItemName,
+    string Kind,
+    string? Detail,
+    long Ts);

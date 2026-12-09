@@ -38,8 +38,8 @@ public sealed class ArrBridgeTests : TempDatabaseFixture
     [Fact]
     public void SchemaVersionIs10AndBridgeTablesExist()
     {
-        // Schema pin ratchets with each migration: v11 Spoiler Guard (3.1), v12 Hidden Content (3.2), v13 Video Bookmarks (3.3).
-        Assert.Equal(13, Jellyfin.Plugin.JellyPlay.Storage.JellyPlayDatabase.CurrentSchemaVersion);
+        // Schema pin ratchets with each migration: v11 Spoiler Guard (3.1), v12 Hidden Content (3.2), v13 Video Bookmarks (3.3), v14 Social (3.4).
+        Assert.Equal(14, Jellyfin.Plugin.JellyPlay.Storage.JellyPlayDatabase.CurrentSchemaVersion);
         // Fresh fixture DB runs every migration; the tables answer queries.
         Assert.Empty(_db.GetArrServers());
         Assert.Empty(_db.GetArrPathMappings());
