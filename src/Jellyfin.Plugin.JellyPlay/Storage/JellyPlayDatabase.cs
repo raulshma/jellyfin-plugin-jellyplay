@@ -26,7 +26,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     public const string BaseProfile = "";
 
     /// <summary>The schema version produced by this build's DDL + migrations.</summary>
-    public const int CurrentSchemaVersion = 9;
+    public const int CurrentSchemaVersion = 10;
 
     private const string SettingsTable = "settings";
     private const string ChangeLogTable = "change_log";
@@ -44,6 +44,8 @@ public sealed partial class JellyPlayDatabase : IDisposable
     private const string AdminDefaultsTable = "admin_defaults";
     private const string SyncHistoryTable = "sync_history";
     private const string SnapshotsTable = "user_snapshots";
+    private const string ArrServersTable = "arr_servers";
+    private const string ArrPathMappingsTable = "arr_path_mappings";
 
     /// <summary>Canonical sync-history read surface, shared by every history select (a schema change touches this once).</summary>
     private const string SyncHistoryColumns =
@@ -211,6 +213,33 @@ public sealed partial class JellyPlayDatabase : IDisposable
                 // The profile-scoped delta join (GetChangedSettings) filters
                 // change_log by (UserId, Profile) with a Seq ordering.
                 $"create index if not exists idx_{ChangeLogTable}_user_profile_seq on {ChangeLogTable}(UserId, Profile, Seq)"
+            ])),
+        (10, "arr_bridge",
+            connection => connection.RunQueries(
+            [
+                // Encrypted *arr/Shoko server configs (Wave 2.3): ApiKeyEnc is a
+                // SecretBox AES-GCM payload (plaintext only when the key box is
+                // inert at save time — read-through mirrors the Seerr sessions).
+                // No FK on ServerId below: pooled connections do not enable
+                // foreign_keys, so the delete cascade is service-side.
+                $@"create table if not exists {ArrServersTable} (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Kind TEXT NOT NULL,
+                    Name TEXT NOT NULL,
+                    BaseUrl TEXT NOT NULL,
+                    ApiKeyEnc BLOB NULL,
+                    Enabled INTEGER NOT NULL DEFAULT 1,
+                    CreatedAt INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL)",
+                $"create index if not exists idx_{ArrServersTable}_kind on {ArrServersTable}(Kind, Enabled)",
+                $@"create table if not exists {ArrPathMappingsTable} (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    ServerId INTEGER NOT NULL,
+                    JellyfinPath TEXT NOT NULL,
+                    ArrPath TEXT NOT NULL,
+                    CreatedAt INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL)",
+                $"create index if not exists idx_{ArrPathMappingsTable}_server on {ArrPathMappingsTable}(ServerId)"
             ]))
     ];
 

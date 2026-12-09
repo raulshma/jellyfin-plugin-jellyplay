@@ -282,3 +282,33 @@ public sealed record PlaybackTopItemRow(
     string ItemType,
     long Plays,
     long PlaySeconds);
+
+/// <summary>
+/// One *arr-bridge server row (schema v10): a Sonarr/Radarr/Bazarr/Shoko
+/// instance the plugin brokers for clients. <see cref="ApiKeyEnc"/> is the
+/// SecretBox AES-GCM payload of the API key (bare UTF-8 only when the key box
+/// was inert at save time); it never crosses the wire — public projections
+/// carry <c>HasApiKey</c> instead.
+/// </summary>
+public sealed record ArrServerRow(
+    long Id,
+    string Kind,
+    string Name,
+    string BaseUrl,
+    byte[]? ApiKeyEnc,
+    bool Enabled,
+    long CreatedAt,
+    long UpdatedAt);
+
+/// <summary>
+/// One per-instance path mapping (schema v10): the Jellyfin library path a
+/// file lives under ↔ the path the owning *arr instance sees. Clients fold
+/// these to distinguish HD vs 4K copies stored under different roots.
+/// </summary>
+public sealed record ArrPathMappingRow(
+    long Id,
+    long ServerId,
+    string JellyfinPath,
+    string ArrPath,
+    long CreatedAt,
+    long UpdatedAt);

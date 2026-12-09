@@ -636,4 +636,118 @@
   <data name="PushDryRunUnsupported" xml:space="preserve">
     <value>The server did not return a dry-run report.</value>
   </data>
+  <data name="ArrOpen" xml:space="preserve">
+    <value>Open *arr bridge (Sonarr/Radarr/Bazarr/Shoko instances &amp; path mappings)</value>
+  </data>
+  <data name="ArrPageTitle" xml:space="preserve">
+    <value>JellyPlay *arr bridge</value>
+  </data>
+  <data name="ArrPageDescription" xml:space="preserve">
+    <value>Sonarr, Radarr, Bazarr and Shoko instances the plugin brokers for clients. API keys are encrypted at rest and never leave the server; clients reach the instances through the plugin proxy and keep their direct connections as fallback.</value>
+  </data>
+  <data name="ArrBackToConfig" xml:space="preserve">
+    <value>Back to JellyPlay configuration</value>
+  </data>
+  <data name="ArrSectionServers" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="ArrServersDescription" xml:space="preserve">
+    <value>Instances clients should prefer over their own direct connections. Editing with a blank API key keeps the stored key.</value>
+  </data>
+  <data name="ArrColKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="ArrColName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ArrColBaseUrl" xml:space="preserve">
+    <value>Base URL</value>
+  </data>
+  <data name="ArrColEnabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="ArrColApiKey" xml:space="preserve">
+    <value>Key set</value>
+  </data>
+  <data name="ArrServersEmpty" xml:space="preserve">
+    <value>No *arr instances configured yet.</value>
+  </data>
+  <data name="ArrNewServer" xml:space="preserve">
+    <value>Add server</value>
+  </data>
+  <data name="ArrEditServerTitle" xml:space="preserve">
+    <value>Edit server</value>
+  </data>
+  <data name="ArrFieldKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="ArrFieldName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ArrFieldBaseUrl" xml:space="preserve">
+    <value>Base URL</value>
+  </data>
+  <data name="ArrFieldApiKey" xml:space="preserve">
+    <value>API key</value>
+  </data>
+  <data name="ArrFieldEnabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="ArrSaveServer" xml:space="preserve">
+    <value>Save server</value>
+  </data>
+  <data name="ArrSectionMappings" xml:space="preserve">
+    <value>Path mappings</value>
+  </data>
+  <data name="ArrMappingsDescription" xml:space="preserve">
+    <value>Per-instance translations between Jellyfin library paths and the paths the *arr instance sees, so HD and 4K copies stored under different roots are told apart.</value>
+  </data>
+  <data name="ArrColServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="ArrColJellyfinPath" xml:space="preserve">
+    <value>Jellyfin path</value>
+  </data>
+  <data name="ArrColArrPath" xml:space="preserve">
+    <value>*arr path</value>
+  </data>
+  <data name="ArrMappingsEmpty" xml:space="preserve">
+    <value>No path mappings yet.</value>
+  </data>
+  <data name="ArrFieldServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="ArrSaveMapping" xml:space="preserve">
+    <value>Add mapping</value>
+  </data>
+  <data name="ArrStateEnabled" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="ArrStateDisabled" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="ArrProbeServer" xml:space="preserve">
+    <value>Probe</value>
+  </data>
+  <data name="ArrEditServer" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="ArrDeleteServer" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ArrDeleteMapping" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ArrMsgSaved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="ArrMsgDeleted" xml:space="preserve">
+    <value>Deleted.</value>
+  </data>
+  <data name="ArrMsgProbeOk" xml:space="preserve">
+    <value>Reachable (HTTP {0}).</value>
+  </data>
+  <data name="ArrMsgProbeFail" xml:space="preserve">
+    <value>Unreachable.</value>
+  </data>
 </root>

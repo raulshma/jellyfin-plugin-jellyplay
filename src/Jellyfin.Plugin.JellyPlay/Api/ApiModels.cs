@@ -3,6 +3,34 @@ using System.Text.Json;
 
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
+/// <summary>Create/update body for one *arr-bridge server. Id 0/absent creates; a blank ApiKey on update keeps the stored key.</summary>
+public sealed class ArrServerRequest
+{
+    public long Id { get; set; }
+
+    public string Kind { get; set; } = string.Empty;
+
+    public string Name { get; set; } = string.Empty;
+
+    public string BaseUrl { get; set; } = string.Empty;
+
+    public string? ApiKey { get; set; }
+
+    public bool Enabled { get; set; } = true;
+}
+
+/// <summary>Create/update body for one per-instance path mapping (Jellyfin path ↔ *arr path).</summary>
+public sealed class ArrPathMappingRequest
+{
+    public long Id { get; set; }
+
+    public long ServerId { get; set; }
+
+    public string JellyfinPath { get; set; } = string.Empty;
+
+    public string ArrPath { get; set; } = string.Empty;
+}
+
 public sealed record CapabilitiesResponse(
     int ContractVersion,
     string PluginVersion,

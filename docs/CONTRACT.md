@@ -27,8 +27,10 @@ two.
 Feature keys: `settings-sync`, `device-profiles`, `admin-defaults`, `config-backup`,
 `events`, `messages`, `seerr-bridge`, `newsletter`, `ratings`, `omdb-awards`, `custom-rows`,
 `seasonal-rows`, `hero`, `anime-markers`, `recommendations`, `user-ratings`, `bookmarks`,
-`transcodes`, `push`, `analytics`.
-Keys are removed (not emptied) when the module is unconfigured (e.g. no Seerr URL/key).
+`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`.
+Keys are removed (not emptied) when the module is unconfigured (e.g. no Seerr URL/key);
+`arr-bridge`/`shoko` are database-backed — they appear only once an enabled instance of
+the kind exists in the plugin's server store.
 
 ## Settings sync (`settings-sync`, `device-profiles`)
 
@@ -472,6 +474,25 @@ Startup auto-provision runs only when the base URL is configured; otherwise it
 is skipped with a warning (no blind localhost attempts). The Seerr API key
 never leaves the server. Client direct-connection mode remains
 the fallback when the capability is absent.
+
+## *arr bridge & Shoko (`arr-bridge`, `shoko`)
+
+Encrypted Sonarr/Radarr/Bazarr/Shoko server configs + per-instance path mappings
+live in the plugin database (schema v10); API keys are SecretBox-encrypted at
+rest and decrypted only inside the proxy. Clients prefer the bridge when the
+capability is present and fall back to their direct connections when it is not.
+
+```
+GET    jellyplay/arr/servers                          → { servers: [{ id, kind, name, baseUrl, enabled, hasApiKey }] } — key-free, any authenticated client
+POST   jellyplay/arr/servers            [admin]       body { id?, kind: sonarr|radarr|bazarr|shoko, name, baseUrl, apiKey?, enabled? } → { id } | 400 {error} — blank apiKey on update keeps the stored key
+DELETE jellyplay/arr/servers/{id}       [admin]       → 204/404 (deletes the server's path mappings too)
+GET    jellyplay/arr/servers/{id}/status [admin]      → { id, reachable, statusCode? } — one probe GET against the instance's status route; any HTTP response counts reachable
+GET    jellyplay/arr/pathMappings?serverId=           → { mappings: [{ id, serverId, jellyfinPath, arrPath }] }
+POST   jellyplay/arr/pathMappings       [admin]       body { id?, serverId, jellyfinPath, arrPath } → { id } | 400 {error}
+DELETE jellyplay/arr/pathMappings/{id}  [admin]       → 204/404
+ANY    jellyplay/arr/{}/{**path}                      → proxy to {server}/api/v3/{path} (sonarr/radarr, X-Api-Key) or {server}/api/{path} (bazarr, X-Api-Key); 503 {error: "arr-not-configured"} for unknown/disabled ids
+ANY    jellyplay/shoko/{}/{**path}                    → proxy to {server}/api/v3/{path} (apikey header); 503 {error: "arr-not-configured"} for unknown/disabled/non-shoko ids
+```
 
 ## Newsletter (`newsletter`) — root-level routes (pre-existing client stubs)
 

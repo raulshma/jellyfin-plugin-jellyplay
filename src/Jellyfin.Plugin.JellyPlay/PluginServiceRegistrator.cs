@@ -2,6 +2,7 @@ using System;
 using System.Net.Http;
 using Jellyfin.Plugin.JellyPlay.Realtime;
 using Jellyfin.Plugin.JellyPlay.Services.Admin;
+using Jellyfin.Plugin.JellyPlay.Services.Arr;
 using Jellyfin.Plugin.JellyPlay.Services.Anime;
 using Jellyfin.Plugin.JellyPlay.Services.Cache;
 using Jellyfin.Plugin.JellyPlay.Services.Events;
@@ -170,6 +171,17 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<SeerrWebhookProvisioner>();
         serviceCollection.AddSingleton(sp => Services.Seerr.SecretBox.LoadOrCreate(JellyPlayPlugin.Instance!.DataDirectory));
         serviceCollection.AddHostedService<SeerrProvisioningHostedService>();
+
+        // *arr bridge (Wave 2.3): encrypted server configs + path mappings,
+        // the pooled-client transport seam, and the catch-all proxy.
+        serviceCollection.AddSingleton<HttpClientArrSender>();
+        serviceCollection.AddSingleton<ArrSender>(sp =>
+        {
+            var impl = sp.GetRequiredService<HttpClientArrSender>();
+            return (request, cancellationToken) => impl.SendAsync(request, cancellationToken);
+        });
+        serviceCollection.AddSingleton<ArrBridgeService>();
+        serviceCollection.AddSingleton<ArrProxyService>();
 
         // Newsletter
         serviceCollection.AddSingleton<INewsletterSender, SmtpNewsletterSender>();

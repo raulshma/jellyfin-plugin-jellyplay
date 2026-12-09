@@ -39,5 +39,7 @@ public static class JellyPlayContract
         public const string Transcodes = "transcodes";
         public const string Push = "push";
         public const string Analytics = "analytics";
+        public const string ArrBridge = "arr-bridge";
+        public const string Shoko = "shoko";
     }
 }
