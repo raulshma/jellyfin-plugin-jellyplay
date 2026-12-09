@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.JellyPlay.Helpers;
@@ -24,11 +25,25 @@ public class ArrController : JellyPlayControllerBase
 {
     private readonly ArrBridgeService _bridge;
     private readonly ArrProxyService _proxy;
+    private readonly ArrProgressService _progress;
 
-    public ArrController(ArrBridgeService bridge, ArrProxyService proxy)
+    public ArrController(ArrBridgeService bridge, ArrProxyService proxy, ArrProgressService progress)
     {
         _bridge = bridge;
         _proxy = proxy;
+        _progress = progress;
+    }
+
+    /// <summary>Live queue progress for provider keys ("tmdb:{id},tvdb:{id}") — poster rings / detail download state.</summary>
+    [HttpGet("progress")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetProgress([FromQuery] string? keys, CancellationToken cancellationToken)
+    {
+        var wanted = (keys ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToList();
+        var rows = await _progress.GetProgressAsync(wanted, cancellationToken);
+        return JellyPlayResponses.Camel(new { progress = rows.Select(row => new { key = row.Key, fraction = row.Fraction, state = row.State, kind = row.Kind }) });
     }
 
     /// <summary>Every configured server, key-free (id/kind/name/baseUrl/enabled/hasApiKey).</summary>

@@ -36,6 +36,8 @@ public class PluginConfiguration : BasePluginConfiguration
     public SocialConfig Social { get; set; } = new();
 
     public MaintenanceConfig Maintenance { get; set; } = new();
+
+    public AutomationsConfig Automations { get; set; } = new();
 }
 
 public class EventsConfig
@@ -415,4 +417,46 @@ public class MaintenanceConfig
 {
     /// <summary>Master switch; off removes the "maintenance-mode" capability key and the scheduler stands down.</summary>
     public bool Enabled { get; set; } = true;
+}
+
+/// <summary>
+/// Server-side Seerr automations (Wave 3.6): auto season/movie requests,
+/// auto request removal, bidirectional watchlist sync, debounced
+/// recently-added scans, and Jellyfin→Seerr user import + permission
+/// audit. OFF by default — automations create requests in the user's
+/// name, so an admin opts in deliberately. The `seerr-automations`
+/// capability key advertises only while enabled AND Seerr is configured.
+/// </summary>
+public class AutomationsConfig
+{
+    public bool Enabled { get; set; }
+
+    /// <summary>Request season N+1 when playback stops within this many episodes of the finale.</summary>
+    public bool AutoSeasonEnabled { get; set; } = true;
+
+    public int AutoSeasonLookaheadEpisodes { get; set; } = 2;
+
+    /// <summary>Require every prior episode watched before auto-requesting the next season.</summary>
+    public bool AutoSeasonRequireAllPriorWatched { get; set; }
+
+    /// <summary>Request the next collection movie after this many minutes of the current one played.</summary>
+    public bool AutoMovieEnabled { get; set; }
+
+    public int AutoMovieAfterMinutes { get; set; } = 10;
+
+    /// <summary>Scheduled removal of Seerr requests whose media is fully watched.</summary>
+    public bool AutoRemovalEnabled { get; set; } = true;
+
+    public bool WatchlistSyncEnabled { get; set; }
+
+    /// <summary>Who decides watchlist removals: jellyfin | seerr | both | never.</summary>
+    public string WatchlistRemovalPolicy { get; set; } = "both";
+
+    /// <summary>Debounce window (seconds) coalescing library ItemAdded bursts into one scan.</summary>
+    public int ScanDebounceSeconds { get; set; } = 60;
+
+    public bool UserImportEnabled { get; set; }
+
+    /// <summary>Jellyfin user ids excluded from auto-import.</summary>
+    public List<string> BlockedUserIds { get; set; } = new();
 }

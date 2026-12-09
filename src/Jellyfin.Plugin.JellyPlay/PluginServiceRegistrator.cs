@@ -93,6 +93,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton(_ => new Func<Configuration.VideoBookmarksConfig>(() => JellyPlayPlugin.Instance!.Configuration.VideoBookmarks));
         serviceCollection.AddSingleton(_ => new Func<Configuration.SocialConfig>(() => JellyPlayPlugin.Instance!.Configuration.Social));
         serviceCollection.AddSingleton(_ => new Func<Configuration.MaintenanceConfig>(() => JellyPlayPlugin.Instance!.Configuration.Maintenance));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.AutomationsConfig>(() => JellyPlayPlugin.Instance!.Configuration.Automations));
 
         // Push notifications (plugin is the push server; fire-and-forget).
         // FcmTokenProvider mints OAuth2 tokens for the fcm transport from the
@@ -227,6 +228,17 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         // (startup crash recovery included) + the playback-start reminder.
         serviceCollection.AddSingleton<MaintenanceService>();
         serviceCollection.AddHostedService<MaintenanceScheduleService>();
+
+        // Seerr automations + arr progress/arrival (Wave 3.6): the automation
+        // service (playback hooks + daily tasks), the debounced scan trigger,
+        // queue progress reads, and the 15s import-pickup poller.
+        serviceCollection.AddSingleton<SeerrAutomationService>();
+        serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStopEventArgs>, AutoSeasonPlaybackStoppedEvent>();
+        serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackProgressEventArgs>, AutoMoviePlaybackProgressEvent>();
+        serviceCollection.AddHostedService<SeerrScanTriggerService>();
+        serviceCollection.AddSingleton<ArrProgressService>();
+        serviceCollection.AddSingleton<ArrArrivalService>();
+        serviceCollection.AddHostedService(sp => sp.GetRequiredService<ArrArrivalService>());
         serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStartEventArgs>, MaintenancePlaybackStartedEvent>();
 
         // Spoiler Guard (Wave 3.1): state service + blur cache, the S1E1

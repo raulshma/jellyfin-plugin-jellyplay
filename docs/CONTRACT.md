@@ -27,7 +27,7 @@ two.
 Feature keys: `settings-sync`, `device-profiles`, `admin-defaults`, `config-backup`,
 `events`, `messages`, `seerr-bridge`, `newsletter`, `ratings`, `omdb-awards`, `custom-rows`,
 `seasonal-rows`, `hero`, `anime-markers`, `recommendations`, `user-ratings`, `bookmarks`,
-`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`, `video-bookmarks`, `user-reviews`, `activity-feed`, `maintenance-mode`.
+`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`, `video-bookmarks`, `user-reviews`, `activity-feed`, `maintenance-mode`, `seerr-automations`.
 Keys are removed (not emptied) when the module is unconfigured (e.g. no Seerr URL/key);
 `arr-bridge`/`shoko` are database-backed — they appear only once an enabled instance of
 the kind exists in the plugin's server store.
@@ -618,6 +618,27 @@ GET    jellyplay/maintenance/public                → { active, message, endsAt
 GET    jellyplay/maintenance                       → { state: { active, mode, message, endsAt?, dailyStartMinute?, dailyEndMinute?, lockMode?, lockedCount } }
 POST   jellyplay/maintenance            [admin]    body { enabled, mode: manual|daily, message?, endsAt?, dailyStartMinute?, dailyEndMinute?, lockMode?: accounts|remote|both, userIds? } → { state } | 400 {error: "invalid-maintenance-window"} — empty userIds = all non-admins
 POST   jellyplay/maintenance/clear      [admin]    → { state } — disables the window and restores every journaled account
+```
+
+## Seerr Automations, Arr Progress & Import Pickup (`seerr-automations`, `arr-bridge`)
+
+Server-side automations (off by default) ride the configured Seerr session
+per user: auto season requests near a finale, auto next-collection-movie
+requests after a watched threshold, auto removal of fully-watched
+requests, bidirectional watchlist sync (retention table, schema v16;
+removal policies jellyfin/seerr/both/never), debounced recently-added
+scans on library adds, and Jellyfin→Seerr user import with a permission
+audit. Queue progress is read live from the bridged Sonarr/Radarr queues
+(10s memo) keyed by provider id, and a 15s poller turns fresh
+downloadFolderImported history into library validation + `arr-arrival`
+SSE broadcasts (`{key, kind, jellyfinItemId, ts}`) naming the Jellyfin
+successor so clients refresh/redirect in place.
+
+```
+GET    jellyplay/arr/progress?keys=tmdb:1,tvdb:2   → { progress: [{ key, fraction, state, kind }] } — only keys currently downloading/importing appear
+GET    jellyplay/seerrautomation/audit    [admin]  → { audit: [{ jellyfinUserId, jellyfinUsername, jellyfinIsAdmin, hasSeerrAccount, seerrUsername?, seerrPermissions?, mismatch }] }
+POST   jellyplay/seerrautomation/import-users [admin] → { created } — creates Seerr accounts for Jellyfin users missing one (blocked ids skipped)
+POST   jellyplay/seerrautomation/sync-watchlist [admin] → { added, removed } — runs one sync pass for every Jellyfin user
 ```
 
 ## Newsletter (`newsletter`) — root-level routes (pre-existing client stubs)

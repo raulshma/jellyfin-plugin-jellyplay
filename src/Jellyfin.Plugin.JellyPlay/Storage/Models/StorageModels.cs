@@ -447,3 +447,14 @@ public sealed record MaintenanceLockRow(
     bool WasDisabled,
     bool WasRemoteEnabled,
     long LockedAt);
+
+/// <summary>
+/// One watchlist-sync retention row (schema v16): proof a key was synced
+/// from <see cref="Source"/> ("seerr"|"jellyfin") for a user, so a policy
+/// removal on one side does not flap back as an add from the other.
+/// </summary>
+public sealed record WatchlistRetentionRow(
+    string UserId,
+    string ItemKey,
+    string Source,
+    long Ts);

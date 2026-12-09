@@ -758,6 +758,16 @@ public sealed record MaintenanceStateDto(
     string? LockMode,
     int LockedCount);
 
+/// <summary>One permission-audit row (Wave 3.6): Jellyfin admin-ness vs the linked Seerr account.</summary>
+public sealed record SeerrPermissionAuditEntry(
+    string JellyfinUserId,
+    string JellyfinUsername,
+    bool JellyfinIsAdmin,
+    bool HasSeerrAccount,
+    string? SeerrUsername,
+    int? SeerrPermissions,
+    bool Mismatch);
+
 /// <summary>Admin window write body. EndsAt 0/absent = open-ended (manual); daily fields are local minutes-of-day.</summary>
 public sealed class MaintenanceRequest
 {

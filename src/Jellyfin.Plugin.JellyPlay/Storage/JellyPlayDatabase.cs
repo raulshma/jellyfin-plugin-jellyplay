@@ -26,7 +26,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     public const string BaseProfile = "";
 
     /// <summary>The schema version produced by this build's DDL + migrations.</summary>
-    public const int CurrentSchemaVersion = 15;
+    public const int CurrentSchemaVersion = 16;
 
     private const string SettingsTable = "settings";
     private const string ChangeLogTable = "change_log";
@@ -55,6 +55,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     private const string ActivityFeedTable = "activity_feed";
     private const string MaintenanceStateTable = "maintenance_state";
     private const string MaintenanceLockTable = "maintenance_lock_journal";
+    private const string WatchlistRetentionTable = "watchlist_retention";
 
     /// <summary>Canonical sync-history read surface, shared by every history select (a schema change touches this once).</summary>
     private const string SyncHistoryColumns =
@@ -372,6 +373,20 @@ public sealed partial class JellyPlayDatabase : IDisposable
                     WasDisabled INTEGER NOT NULL,
                     WasRemoteEnabled INTEGER NOT NULL,
                     LockedAt INTEGER NOT NULL)"
+            ])),
+        (16, "watchlist_retention",
+            connection => connection.RunQueries(
+            [
+                // Bidirectional watchlist sync retention (Wave 3.6): one row
+                // per (user, item-key, source) proving a sync happened, so a
+                // policy removal does not flap back as a re-add.
+                $@"create table if not exists {WatchlistRetentionTable} (
+                    UserId TEXT NOT NULL,
+                    ItemKey TEXT NOT NULL,
+                    Source TEXT NOT NULL,
+                    Ts INTEGER NOT NULL,
+                    primary key (UserId, ItemKey, Source))",
+                $"create index if not exists idx_{WatchlistRetentionTable}_user on {WatchlistRetentionTable}(UserId)"
             ]))
     ];
 
