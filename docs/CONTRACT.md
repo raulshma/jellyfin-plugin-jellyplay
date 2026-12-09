@@ -705,6 +705,21 @@ GET    jellyplay/dtdd/catalog                      → { topics: [{ id, name, ca
 GET    jellyplay/dtdd/usage                [admin] → { usage: { remainingMonth?, limitMonth?, pausedUntilUnixMs? } }
 ```
 
+## Wikidata Awards & Chart Ribbons (`wikidata-awards`)
+
+Cached SPARQL award claims (schema v20: `wikidata_awards_cache`, 30d hits /
+7d misses): title awards fold direct claims UNION person claims qualified
+"for work"; person awards carry their works. Ribbons merge RT Certified
+Fresh (MDBList tomatoes `certified` flag, cache-only) and the Letterboxd
+Top 250 rank (ranked MDBList list, `Wikidata.LetterboxdListId`) — and the
+same ribbons enrich the tag-cache Awards group.
+
+```
+GET    jellyplay/wikidata/awards?mediaType=&tmdbId= → { awards: { cacheKey, found, awards: [{ award, result, year?, recipients[], works[] }] } }
+GET    jellyplay/wikidata/person-awards?tmdbId=     → { awards: { cacheKey, found, awards: [...] } }
+GET    jellyplay/wikidata/ribbons?mediaType=&tmdbId=&imdbId= → { ribbons: { certifiedFresh, letterboxdRank? } }
+```
+
 ## Newsletter (`newsletter`) — root-level routes (pre-existing client stubs)
 
 ```

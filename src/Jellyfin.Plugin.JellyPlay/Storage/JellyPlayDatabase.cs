@@ -26,7 +26,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     public const string BaseProfile = "";
 
     /// <summary>The schema version produced by this build's DDL + migrations.</summary>
-    public const int CurrentSchemaVersion = 19;
+    public const int CurrentSchemaVersion = 20;
 
     private const string SettingsTable = "settings";
     private const string ChangeLogTable = "change_log";
@@ -62,6 +62,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     private const string CatchUpLogTable = "catchup_log";
     private const string DtddCacheTable = "dtdd_cache";
     private const string DtddCatalogTable = "dtdd_catalog";
+    private const string WikidataAwardsCacheTable = "wikidata_awards_cache";
 
     /// <summary>Canonical sync-history read surface, shared by every history select (a schema change touches this once).</summary>
     private const string SyncHistoryColumns =
@@ -462,6 +463,18 @@ public sealed partial class JellyPlayDatabase : IDisposable
                     primary key (MediaType, TmdbId))",
                 $@"create table if not exists {DtddCatalogTable} (
                     Id INTEGER PRIMARY KEY CHECK (Id = 1),
+                    PayloadJson TEXT NOT NULL,
+                    FetchedAt INTEGER NOT NULL)"
+            ])),
+        (20, "wikidata_awards_cache",
+            connection => connection.RunQueries(
+            [
+                // Wikidata detailed awards (Wave 4.3): SPARQL results cached
+                // per title/person key (movie:{tmdb} | tv:{tmdb} |
+                // person:{tmdb}); Found=0 rows are confirmed misses.
+                $@"create table if not exists {WikidataAwardsCacheTable} (
+                    CacheKey TEXT PRIMARY KEY,
+                    Found INTEGER NOT NULL,
                     PayloadJson TEXT NOT NULL,
                     FetchedAt INTEGER NOT NULL)"
             ]))

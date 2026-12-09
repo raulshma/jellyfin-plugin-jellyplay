@@ -276,6 +276,10 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         // Catch Up (Wave 4.3): deck-action log service.
         serviceCollection.AddSingleton<Services.CatchUp.CatchUpService>();
 
+        // Wikidata awards + chart ribbons (Wave 4.3).
+        serviceCollection.AddSingleton<Services.Ratings.WikidataAwardsService>();
+        serviceCollection.AddSingleton<Services.Ratings.AwardRibbonsService>();
+
         // DoesTheDogDie (Wave 4.3): cached warnings + catalog proxy.
         serviceCollection.AddSingleton<Services.Dtdd.DtddService>();
 

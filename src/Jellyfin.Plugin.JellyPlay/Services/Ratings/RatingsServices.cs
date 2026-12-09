@@ -13,7 +13,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Ratings;
 
 /// <summary>Aggregated ratings for one item, as consumed by client detail screens.</summary>
-public sealed record RatingEntry(string Source, double? Score, int? Votes, string? Url);
+public sealed record RatingEntry(string Source, double? Score, int? Votes, string? Url, bool Certified = false);
 
 public sealed record RatingsResult(string ImdbId, IReadOnlyList<RatingEntry> Ratings);
 
@@ -78,11 +78,15 @@ public sealed class MdbListService
         {
             foreach (var entry in list.EnumerateArray())
             {
+                var certified = entry.TryGetProperty("certified", out var certifiedEl)
+                    && (certifiedEl.ValueKind == JsonValueKind.True
+                        || (certifiedEl.ValueKind == JsonValueKind.Number && certifiedEl.TryGetInt32(out var flag) && flag == 1));
                 ratings.Add(new RatingEntry(
                     entry.TryGetProperty("source", out var source) ? source.GetString() ?? "unknown" : "unknown",
                     entry.TryGetProperty("value", out var value) && value.TryGetDouble(out var score) ? score : null,
                     entry.TryGetProperty("votes", out var votes) && votes.TryGetInt32(out var voteCount) ? voteCount : null,
-                    entry.TryGetProperty("url", out var url) ? url.GetString() : null));
+                    entry.TryGetProperty("url", out var url) ? url.GetString() : null,
+                    certified));
             }
         }
 
@@ -137,6 +141,89 @@ public sealed class MdbListService
     {
         var raw = await GetKeyInfo();
         return ParseAccountStatus(raw);
+    }
+
+    /// <summary>
+    /// Ranked award-list snapshot ("movie:{tmdb}" → rank), cached under the
+    /// ratings TTL; null when unconfigured, the id is malformed, or the
+    /// fetch fails (callers keep no ribbon rather than a wrong one).
+    /// </summary>
+    public async Task<IReadOnlyDictionary<string, int>?> GetListRanksAsync(string listId)
+    {
+        if (!IsConfigured || !IsValidListId(listId))
+        {
+            return null;
+        }
+
+        return await _fetcher.GetOrFetchAsync(
+            CacheKeys.MdbAwardList(listId),
+            TtlPolicy.Ratings(TtlHours),
+            async (client, cancellationToken) =>
+            {
+                using var response = await client.GetAsync(MdbListUrls.ListItemsRanked(listId, ApiKey), cancellationToken);
+                response.EnsureSuccessStatusCode();
+                var body = await response.Content.ReadAsStringAsync(cancellationToken);
+                return ParseAwardList(body);
+            },
+            _breaker);
+    }
+
+    /// <summary>Bounded list-id grammar: numeric MDBList ids or owner/slug pairs (arbitrary URLs refused).</summary>
+    public static bool IsValidListId(string? id)
+        => id is not null && System.Text.RegularExpressions.Regex.IsMatch(id, @"^(?:[1-9][0-9]{0,17}|[a-zA-Z0-9_-]{1,80}/[a-zA-Z0-9_-]{1,160})$");
+
+    /// <summary>
+    /// Pure fold of a ranked-list payload: movies/shows buckets → "type:tmdb"
+    /// → rank (MDBList numbers positions in steps of 1000; folded back to
+    /// 1..250). Throws JsonException on a payload without list buckets.
+    /// </summary>
+    public static IReadOnlyDictionary<string, int> ParseAwardList(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var root = doc.RootElement;
+        var ranks = new Dictionary<string, int>(StringComparer.Ordinal);
+        var valid = false;
+        foreach (var (bucket, type) in new[] { ("movies", "movie"), ("shows", "tv") })
+        {
+            if (!root.TryGetProperty(bucket, out var items) || items.ValueKind != JsonValueKind.Array)
+            {
+                continue;
+            }
+
+            valid = true;
+            foreach (var item in items.EnumerateArray().Take(250))
+            {
+                if (!item.TryGetProperty("rank", out var rankEl) || !rankEl.TryGetInt32(out var rank))
+                {
+                    continue;
+                }
+
+                if (rank > 250 && rank % 1000 == 0) rank /= 1000;
+                if (rank is < 1 or > 250) continue;
+                var idText = string.Empty;
+                if (item.TryGetProperty("ids", out var ids) && ids.ValueKind == JsonValueKind.Object
+                    && ids.TryGetProperty("tmdb", out var tmdbEl))
+                {
+                    idText = tmdbEl.ValueKind is JsonValueKind.String or JsonValueKind.Number ? tmdbEl.ToString() : string.Empty;
+                }
+                else if (item.TryGetProperty("tmdb_id", out var legacyId))
+                {
+                    idText = legacyId.ValueKind is JsonValueKind.String or JsonValueKind.Number ? legacyId.ToString() : string.Empty;
+                }
+
+                if (idText.Length is > 0 and < 20 && idText.All(char.IsAsciiDigit))
+                {
+                    ranks[type + ":" + idText] = rank;
+                }
+            }
+        }
+
+        if (!valid)
+        {
+            throw new JsonException("MDBList award list: missing list buckets");
+        }
+
+        return ranks;
     }
 
     /// <summary>Pure parse of the MDBList user payload (rate_limit / rate_limit_remaining / reset).</summary>

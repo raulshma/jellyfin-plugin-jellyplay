@@ -592,6 +592,9 @@ public class WikidataConfig
 {
     /// <summary>Master switch; off removes the "wikidata-awards" capability key.</summary>
     public bool Enabled { get; set; } = true;
+
+    /// <summary>MDBList list id for the Letterboxd Top 250 ribbon (owner/slug).</summary>
+    public string LetterboxdListId { get; set; } = "abdulwahabaa/letterboxd-top-250";
 }
 
 /// <summary>

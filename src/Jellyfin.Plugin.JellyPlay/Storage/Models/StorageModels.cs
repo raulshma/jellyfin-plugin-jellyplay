@@ -515,6 +515,13 @@ public sealed record DtddCacheRow(
     string TopicsJson,
     long FetchedAt);
 
+/// <summary>One cached Wikidata awards payload (schema v20); Found=0 = confirmed miss.</summary>
+public sealed record WikidataAwardsCacheRow(
+    string CacheKey,
+    bool Found,
+    string PayloadJson,
+    long FetchedAt);
+
 public sealed record MatroskaLanguageRow(
     string PathHash,
     string Path,

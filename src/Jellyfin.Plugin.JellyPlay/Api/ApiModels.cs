@@ -928,6 +928,23 @@ public sealed record DtddCatalogTopicDto(int Id, string Name, string Category, s
 /// <summary>DoesTheDogDie monthly-budget snapshot as last reported by the API headers.</summary>
 public sealed record DtddUsageDto(int? RemainingMonth, int? LimitMonth, long? PausedUntilUnixMs);
 
+/// <summary>One Wikidata award claim (won/nominated, year, recipients or works by lookup kind).</summary>
+public sealed record WikidataAwardDto(
+    string Award,
+    string Result,
+    int? Year,
+    IReadOnlyList<string> Recipients,
+    IReadOnlyList<string> Works);
+
+/// <summary>Awards payload for one title or person (found=false = checked, nothing recorded).</summary>
+public sealed record WikidataAwardsDto(
+    string CacheKey,
+    bool Found,
+    IReadOnlyList<WikidataAwardDto> Awards);
+
+/// <summary>Chart ribbons for one title (RT Certified Fresh + Letterboxd Top 250 rank).</summary>
+public sealed record AwardRibbonsDto(bool CertifiedFresh, int? LetterboxdRank);
+
 /// <summary>Admin look-override write body.</summary>
 public sealed class TagLookOverrideRequest
 {

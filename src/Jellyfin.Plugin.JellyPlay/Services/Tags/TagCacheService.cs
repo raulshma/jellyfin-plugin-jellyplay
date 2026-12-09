@@ -45,6 +45,7 @@ public sealed class TagCacheService
     private readonly MdbListService? _mdblist;
     private readonly ImdbChartsService? _charts;
     private readonly SpoilerGuardService? _spoiler;
+    private readonly AwardRibbonsService? _ribbons;
     private readonly ILogger<TagCacheService> _logger;
     private readonly TimeProvider _clock;
 
@@ -55,6 +56,7 @@ public sealed class TagCacheService
         MdbListService? mdblist = null,
         ImdbChartsService? charts = null,
         SpoilerGuardService? spoiler = null,
+        AwardRibbonsService? ribbons = null,
         ILogger<TagCacheService>? logger = null,
         TimeProvider? clock = null)
     {
@@ -64,6 +66,7 @@ public sealed class TagCacheService
         _mdblist = mdblist;
         _charts = charts;
         _spoiler = spoiler;
+        _ribbons = ribbons;
         _logger = logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<TagCacheService>.Instance;
         _clock = clock ?? TimeProvider.System;
     }
@@ -452,6 +455,29 @@ public sealed class TagCacheService
                 catch (Exception ex)
                 {
                     _logger.LogDebug(ex, "JellyPlay tag-cache chart enrichment failed open");
+                }
+            }
+
+            // Chart ribbons (Wave 4.3): RT Certified Fresh + Letterboxd Top 250.
+            if (_ribbons is not null)
+            {
+                try
+                {
+                    var kind = type == "Series" ? "tv" : "movie";
+                    var ribbons = await _ribbons.GetRibbonsAsync(kind, tmdbId ?? string.Empty, imdbId, cancellationToken);
+                    if (ribbons.CertifiedFresh)
+                    {
+                        awards.Add("RT Certified Fresh");
+                    }
+
+                    if (ribbons.LetterboxdRank is { } rank)
+                    {
+                        awards.Add($"Letterboxd Top 250 #{rank}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogDebug(ex, "JellyPlay tag-cache ribbon enrichment failed open");
                 }
             }
         }
