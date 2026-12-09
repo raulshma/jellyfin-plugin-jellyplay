@@ -96,6 +96,11 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton(_ => new Func<Configuration.AutomationsConfig>(() => JellyPlayPlugin.Instance!.Configuration.Automations));
         serviceCollection.AddSingleton(_ => new Func<Configuration.MediaTagsConfig>(() => JellyPlayPlugin.Instance!.Configuration.MediaTags));
         serviceCollection.AddSingleton(_ => new Func<Configuration.TagSyncConfig>(() => JellyPlayPlugin.Instance!.Configuration.TagSync));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.CatchUpConfig>(() => JellyPlayPlugin.Instance!.Configuration.CatchUp));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.DtddConfig>(() => JellyPlayPlugin.Instance!.Configuration.Dtdd));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.WikidataConfig>(() => JellyPlayPlugin.Instance!.Configuration.Wikidata));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.ReviewsExtraConfig>(() => JellyPlayPlugin.Instance!.Configuration.ReviewsExtra));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.LeavingSoonConfig>(() => JellyPlayPlugin.Instance!.Configuration.LeavingSoon));
 
         // Push notifications (plugin is the push server; fire-and-forget).
         // FcmTokenProvider mints OAuth2 tokens for the fcm transport from the
@@ -267,6 +272,9 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<Services.Ratings.MdblistSyncService>();
         serviceCollection.AddSingleton<Services.Arr.ArrTagsSyncService>();
         serviceCollection.AddSingleton<Services.Tags.AudioLanguageTagSyncService>();
+
+        // Catch Up (Wave 4.3): deck-action log service.
+        serviceCollection.AddSingleton<Services.CatchUp.CatchUpService>();
 
         // Extended media tags (Wave 4.1): cache computation service + the
         // library-change monitor keeping entries fresh between daily rebuilds.

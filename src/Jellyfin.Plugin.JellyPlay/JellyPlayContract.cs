@@ -49,5 +49,11 @@ public static class JellyPlayContract
         public const string MaintenanceMode = "maintenance-mode";
         public const string SeerrAutomations = "seerr-automations";
         public const string TagCache = "tag-cache";
+        public const string CatchUp = "catch-up";
+        public const string Dtdd = "dtdd";
+        public const string WikidataAwards = "wikidata-awards";
+        public const string AniListReviews = "anilist-reviews";
+        public const string Translation = "translation";
+        public const string LeavingSoon = "leaving-soon";
     }
 }

@@ -340,8 +340,7 @@ public sealed class TagCacheTests : TempDatabaseFixture
 
         using (var second = new JellyPlayDatabase(_tempDir))
         {
-            Assert.Equal(17, JellyPlayDatabase.CurrentSchemaVersion);
-            Assert.Equal(17, second.UserVersion);
+            Assert.Equal(JellyPlayDatabase.CurrentSchemaVersion, second.UserVersion);
             second.UpsertTagCache(new TagCacheRow("a", "Movie", "1", null, "{}", 5, 5));
             Assert.Equal(1, second.GetTagCacheCount());
             Assert.NotNull(second.GetTagCacheSince(0, 10).Single());
@@ -349,7 +348,7 @@ public sealed class TagCacheTests : TempDatabaseFixture
 
         using (var third = new JellyPlayDatabase(_tempDir))
         {
-            Assert.Equal(17, third.UserVersion);
+            Assert.Equal(JellyPlayDatabase.CurrentSchemaVersion, third.UserVersion);
             Assert.True(third.CheckIntegrity().IntegrityOk);
         }
     }

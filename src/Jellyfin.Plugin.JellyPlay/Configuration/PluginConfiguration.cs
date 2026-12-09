@@ -42,6 +42,16 @@ public class PluginConfiguration : BasePluginConfiguration
     public MediaTagsConfig MediaTags { get; set; } = new();
 
     public TagSyncConfig TagSync { get; set; } = new();
+
+    public CatchUpConfig CatchUp { get; set; } = new();
+
+    public DtddConfig Dtdd { get; set; } = new();
+
+    public WikidataConfig Wikidata { get; set; } = new();
+
+    public ReviewsExtraConfig ReviewsExtra { get; set; } = new();
+
+    public LeavingSoonConfig LeavingSoon { get; set; } = new();
 }
 
 public class EventsConfig
@@ -538,4 +548,96 @@ public class TagSyncConfig
 
     /// <summary>Prefix marking audio-language-synced tags.</summary>
     public string AudioLanguageTagPrefix { get; set; } = "JE Language: ";
+}
+
+/// <summary>
+/// Catch Up triage log (Wave 4.3): the rotating server-side record of deck
+/// actions (watched / dismissed / watchlisted) behind the Admin Feed +
+/// Summary. Undos delete the caller's latest row, so summaries always
+/// reflect net actions. The `catch-up` key advertises only while enabled.
+/// </summary>
+public class CatchUpConfig
+{
+    /// <summary>Master switch; off removes the "catch-up" capability key.</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>Log rows retained (newest); older rows prune on insert past the cap.</summary>
+    public int LogRetentionRows { get; set; } = 5000;
+}
+
+/// <summary>
+/// DoesTheDogDie content warnings (Wave 4.3): server-cached community
+/// trigger votes behind the detail-screen severity chips. The free tier is
+/// 5,000 requests/month — the 30d-hit / 14d-miss cache and the monthly
+/// budget guard keep lookups inside it.
+/// </summary>
+public class DtddConfig
+{
+    /// <summary>Master switch; off removes the "dtdd" capability key.</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>DoesTheDogDie API key (X-API-KEY header), server-held.</summary>
+    public string ApiKey { get; set; } = string.Empty;
+
+    /// <summary>Requests kept in reserve of the monthly budget (lookups pause below it).</summary>
+    public int MonthlyReserve { get; set; } = 100;
+}
+
+/// <summary>
+/// Wikidata detailed awards (Wave 4.3): cached SPARQL award claims on
+/// movies/series/persons. No API key (the public SPARQL endpoint); results
+/// cache for 30 days (hits) / 7 days (misses).
+/// </summary>
+public class WikidataConfig
+{
+    /// <summary>Master switch; off removes the "wikidata-awards" capability key.</summary>
+    public bool Enabled { get; set; } = true;
+}
+
+/// <summary>
+/// AniList reviews + review translation (Wave 4.3): AniList needs no key;
+/// translation proxies an admin-configured LibreTranslate instance (no
+/// hardcoded endpoint — empty URL disables translation).
+/// </summary>
+public class ReviewsExtraConfig
+{
+    /// <summary>Master switch for the AniList reviews leg; off removes the "anilist-reviews" key.</summary>
+    public bool AniListEnabled { get; set; } = true;
+
+    /// <summary>Master switch for LibreTranslate-backed review translation; off removes the "translation" key.</summary>
+    public bool TranslationEnabled { get; set; } = true;
+
+    /// <summary>LibreTranslate base URL (no trailing slash); empty = translation unconfigured.</summary>
+    public string LibreTranslateUrl { get; set; } = string.Empty;
+
+    /// <summary>Optional LibreTranslate API key.</summary>
+    public string LibreTranslateApiKey { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// Leaving Soon (Wave 4.3): Maintainerr + Reclaimerr removal watch. The
+/// refresh sweep snapshots dated removals into the plugin database (the
+/// `leaving-soon` key advertises only while an endpoint is configured).
+/// Keys are server-held config (the Seerr ApiKey precedent) and never
+/// echoed to clients.
+/// </summary>
+public class LeavingSoonConfig
+{
+    /// <summary>Maintainerr base URL (no trailing slash); empty = Maintainerr off.</summary>
+    public string MaintainerrUrl { get; set; } = string.Empty;
+
+    /// <summary>Maintainerr API key (x-api-key header), when the instance requires one.</summary>
+    public string MaintainerrApiKey { get; set; } = string.Empty;
+
+    /// <summary>Manual collection id used by Mark-for-removal when &gt; 0; 0 = first active manual deletes-collection.</summary>
+    public int MaintainerrMarkCollectionId { get; set; }
+
+    /// <summary>Reclaimerr base URL (no trailing slash); empty = Reclaimerr off.</summary>
+    public string ReclaimerrUrl { get; set; } = string.Empty;
+
+    /// <summary>Reclaimerr token-API bearer token.</summary>
+    public string ReclaimerrApiKey { get; set; } = string.Empty;
+
+    /// <summary>Trusted-proxy user header name for user-filed deletion requests; empty disables user requests.</summary>
+    public string ReclaimerrUserHeader { get; set; } = string.Empty;
 }

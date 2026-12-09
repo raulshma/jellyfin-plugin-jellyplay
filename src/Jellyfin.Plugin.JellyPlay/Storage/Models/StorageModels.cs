@@ -489,6 +489,18 @@ public sealed record TagLookOverrideRow(
 /// SHA-256 of the file path and validated against the file's last-write
 /// ticks so replaced files re-probe.
 /// </summary>
+/// <summary>
+/// One Catch Up deck-action row (schema v18): Action is
+/// watched | dismissed | watchlisted; undo deletes the caller's newest row.
+/// </summary>
+public sealed record CatchUpLogRow(
+    long Id,
+    string UserId,
+    string ItemId,
+    string ItemName,
+    string Action,
+    long Ts);
+
 public sealed record MatroskaLanguageRow(
     string PathHash,
     string Path,

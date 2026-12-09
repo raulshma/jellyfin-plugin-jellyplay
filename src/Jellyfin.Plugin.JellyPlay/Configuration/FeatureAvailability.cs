@@ -42,7 +42,15 @@ public static class FeatureAvailability
             [JellyPlayContract.Features.MaintenanceMode] = c => c.Maintenance.Enabled,
             [JellyPlayContract.Features.SeerrAutomations] = c =>
                 c.Automations.Enabled && !string.IsNullOrEmpty(c.Seerr.ServerUrl),
-            [JellyPlayContract.Features.TagCache] = c => c.MediaTags.Enabled
+            [JellyPlayContract.Features.TagCache] = c => c.MediaTags.Enabled,
+            [JellyPlayContract.Features.CatchUp] = c => c.CatchUp.Enabled,
+            [JellyPlayContract.Features.Dtdd] = c => c.Dtdd.Enabled && !string.IsNullOrEmpty(c.Dtdd.ApiKey),
+            [JellyPlayContract.Features.WikidataAwards] = c => c.Wikidata.Enabled,
+            [JellyPlayContract.Features.AniListReviews] = c => c.ReviewsExtra.AniListEnabled,
+            [JellyPlayContract.Features.Translation] = c =>
+                c.ReviewsExtra.TranslationEnabled && !string.IsNullOrEmpty(c.ReviewsExtra.LibreTranslateUrl),
+            [JellyPlayContract.Features.LeavingSoon] = c =>
+                !string.IsNullOrEmpty(c.LeavingSoon.MaintainerrUrl) || !string.IsNullOrEmpty(c.LeavingSoon.ReclaimerrUrl)
         };
 
     /// <summary>A null configuration removes every conditional feature.</summary>

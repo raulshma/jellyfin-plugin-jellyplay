@@ -26,7 +26,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     public const string BaseProfile = "";
 
     /// <summary>The schema version produced by this build's DDL + migrations.</summary>
-    public const int CurrentSchemaVersion = 17;
+    public const int CurrentSchemaVersion = 18;
 
     private const string SettingsTable = "settings";
     private const string ChangeLogTable = "change_log";
@@ -59,6 +59,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     private const string TagCacheTable = "tag_cache";
     private const string TagLookOverridesTable = "tag_look_overrides";
     private const string MatroskaLanguageCacheTable = "matroska_language_cache";
+    private const string CatchUpLogTable = "catchup_log";
 
     /// <summary>Canonical sync-history read surface, shared by every history select (a schema change touches this once).</summary>
     private const string SyncHistoryColumns =
@@ -424,6 +425,22 @@ public sealed partial class JellyPlayDatabase : IDisposable
                     SdhLanguagesJson TEXT NOT NULL,
                     FileTicks INTEGER NOT NULL,
                     UpdatedAt INTEGER NOT NULL)"
+            ])),
+        (18, "catchup_log",
+            connection => connection.RunQueries(
+            [
+                // Catch Up triage log (Wave 4.3): append-only deck actions
+                // (watched|dismissed|watchlisted); undos delete the caller's
+                // latest row, retention prunes to the newest rows.
+                $@"create table if not exists {CatchUpLogTable} (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    UserId TEXT NOT NULL,
+                    ItemId TEXT NOT NULL,
+                    ItemName TEXT NOT NULL,
+                    Action TEXT NOT NULL,
+                    Ts INTEGER NOT NULL)",
+                $"create index if not exists idx_{CatchUpLogTable}_user_ts on {CatchUpLogTable}(UserId, Ts desc)",
+                $"create index if not exists idx_{CatchUpLogTable}_ts on {CatchUpLogTable}(Ts desc)"
             ]))
     ];
 

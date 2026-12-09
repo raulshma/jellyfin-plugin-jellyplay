@@ -27,7 +27,7 @@ two.
 Feature keys: `settings-sync`, `device-profiles`, `admin-defaults`, `config-backup`,
 `events`, `messages`, `seerr-bridge`, `newsletter`, `ratings`, `omdb-awards`, `custom-rows`,
 `seasonal-rows`, `hero`, `anime-markers`, `recommendations`, `user-ratings`, `bookmarks`,
-`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`, `video-bookmarks`, `user-reviews`, `activity-feed`, `maintenance-mode`, `seerr-automations`, `tag-cache`.
+`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`, `video-bookmarks`, `user-reviews`, `activity-feed`, `maintenance-mode`, `seerr-automations`, `tag-cache`, `catch-up`, `dtdd`, `wikidata-awards`, `anilist-reviews`, `translation`, `leaving-soon`.
 Keys are removed (not emptied) when the module is unconfigured (e.g. no Seerr URL/key);
 `arr-bridge`/`shoko` are database-backed — they appear only once an enabled instance of
 the kind exists in the plugin's server store.
@@ -671,6 +671,23 @@ GET    jellyplay/tag-cache/look-overrides    [admin] → { overrides: [{ itemId,
 PUT    jellyplay/tag-cache/look-overrides    [admin] body { itemId, scope: item|series, lookJson } → { entry } | 400 {error: "invalid-look-override"}
 DELETE jellyplay/tag-cache/look-overrides/{itemId}?scope= [admin] → 204/404
 POST   jellyplay/tag-cache/rebuild           [admin] → { built }
+```
+
+## Catch Up (`catch-up`)
+
+Rotating deck-action log (schema v18: `catchup_log`, retained newest
+`CatchUp.LogRetentionRows`). Clients record watched/dismissed/watchlisted
+swipes; Undo deletes the caller's newest row so the Admin Summary always
+reflects net actions. The caller's dismissed set feeds the deck sampler's
+exclusion list. Wave 4.3 companions documented below as they land:
+`dtdd`, `wikidata-awards`, `anilist-reviews`, `translation`, `leaving-soon`.
+
+```
+POST   jellyplay/catchup                      body { itemId, action, itemName? } → 204 | 400 {error: "invalid-catchup-action"}
+POST   jellyplay/catchup/undo                 → 204/404 — deletes caller's newest row
+GET    jellyplay/catchup/dismissed            → { itemIds: [string] }
+GET    jellyplay/catchup/feed?userId=&action=&search=&since=&limit= → { entries: [{ id, userId, userName, itemId, itemName, action, ts }] } — admins see all (filters apply), others own rows only
+GET    jellyplay/catchup/summary    [admin]   → { summary: { users: [{ userId, userName, watched, dismissed, watchlisted }], topWatched: [{ itemId, title, count }], topDismissed: [...], topWatchlisted: [...] } }
 ```
 
 ## Newsletter (`newsletter`) — root-level routes (pre-existing client stubs)

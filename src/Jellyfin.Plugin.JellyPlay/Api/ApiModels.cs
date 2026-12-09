@@ -868,6 +868,44 @@ public sealed record TagCacheEntryDto(
 /// <summary>One admin look override as clients/admins see it (scope "item" | "series").</summary>
 public sealed record TagLookOverrideDto(string ItemId, string Scope, string LookJson, long UpdatedAt, string UpdatedBy);
 
+/// <summary>One Catch Up deck-action sighting as clients see it.</summary>
+public sealed record CatchUpEntryDto(
+    long Id,
+    string UserId,
+    string UserName,
+    string ItemId,
+    string ItemName,
+    string Action,
+    long Ts);
+
+/// <summary>One per-user Catch Up summary row (net actions after undos).</summary>
+public sealed record CatchUpUserSummaryDto(
+    string UserId,
+    string UserName,
+    int Watched,
+    int Dismissed,
+    int Watchlisted);
+
+/// <summary>One title-frequency row in a Catch Up top list.</summary>
+public sealed record CatchUpTopTitleDto(string ItemId, string Title, int Count);
+
+/// <summary>Admin Catch Up summary: per-user totals + top-15 titles per action.</summary>
+public sealed record CatchUpSummaryDto(
+    IReadOnlyList<CatchUpUserSummaryDto> Users,
+    IReadOnlyList<CatchUpTopTitleDto> TopWatched,
+    IReadOnlyList<CatchUpTopTitleDto> TopDismissed,
+    IReadOnlyList<CatchUpTopTitleDto> TopWatchlisted);
+
+/// <summary>Catch Up action write body (action: watched | dismissed | watchlisted).</summary>
+public sealed class CatchUpRequest
+{
+    public string ItemId { get; set; } = string.Empty;
+
+    public string Action { get; set; } = string.Empty;
+
+    public string? ItemName { get; set; }
+}
+
 /// <summary>Admin look-override write body.</summary>
 public sealed class TagLookOverrideRequest
 {
