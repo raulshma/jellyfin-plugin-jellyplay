@@ -276,6 +276,10 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         // Catch Up (Wave 4.3): deck-action log service.
         serviceCollection.AddSingleton<Services.CatchUp.CatchUpService>();
 
+        // AniList reviews + review translation (Wave 4.3).
+        serviceCollection.AddSingleton<Services.Reviews.AniListReviewsService>();
+        serviceCollection.AddSingleton<Services.Reviews.TranslationService>();
+
         // Wikidata awards + chart ribbons (Wave 4.3).
         serviceCollection.AddSingleton<Services.Ratings.WikidataAwardsService>();
         serviceCollection.AddSingleton<Services.Ratings.AwardRibbonsService>();

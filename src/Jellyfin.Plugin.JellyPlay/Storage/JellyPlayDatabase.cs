@@ -26,7 +26,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     public const string BaseProfile = "";
 
     /// <summary>The schema version produced by this build's DDL + migrations.</summary>
-    public const int CurrentSchemaVersion = 20;
+    public const int CurrentSchemaVersion = 21;
 
     private const string SettingsTable = "settings";
     private const string ChangeLogTable = "change_log";
@@ -63,6 +63,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     private const string DtddCacheTable = "dtdd_cache";
     private const string DtddCatalogTable = "dtdd_catalog";
     private const string WikidataAwardsCacheTable = "wikidata_awards_cache";
+    private const string TranslationCacheTable = "translation_cache";
 
     /// <summary>Canonical sync-history read surface, shared by every history select (a schema change touches this once).</summary>
     private const string SyncHistoryColumns =
@@ -476,6 +477,18 @@ public sealed partial class JellyPlayDatabase : IDisposable
                     CacheKey TEXT PRIMARY KEY,
                     Found INTEGER NOT NULL,
                     PayloadJson TEXT NOT NULL,
+                    FetchedAt INTEGER NOT NULL)"
+            ])),
+        (21, "translation_cache",
+            connection => connection.RunQueries(
+            [
+                // Review translation cache (Wave 4.3): SHA-256 of
+                // target+"\n"+source-text → translated text; the weekly
+                // clear task prunes aged rows.
+                $@"create table if not exists {TranslationCacheTable} (
+                    CacheKey TEXT PRIMARY KEY,
+                    Target TEXT NOT NULL,
+                    Translated TEXT NOT NULL,
                     FetchedAt INTEGER NOT NULL)"
             ]))
     ];

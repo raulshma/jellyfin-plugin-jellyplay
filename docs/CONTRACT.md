@@ -720,6 +720,22 @@ GET    jellyplay/wikidata/person-awards?tmdbId=     → { awards: { cacheKey, fo
 GET    jellyplay/wikidata/ribbons?mediaType=&tmdbId=&imdbId= → { ribbons: { certifiedFresh, letterboxdRank? } }
 ```
 
+## AniList Reviews & Translation (`anilist-reviews`, `translation`)
+
+Top-10 AniList reviews (GraphQL, in-memory 7d/1d cache) with bodies
+sanitized server-side (spoiler blocks masked, markdown/HTML stripped).
+Translation proxies the admin-configured LibreTranslate instance
+(`ReviewsExtra.LibreTranslateUrl`, never hardcoded) with a SQLite cache
+(schema v21: `translation_cache`, keyed by target+text hash, pruned
+weekly past 30d by `ClearTranslationCacheTask`); requests chunk
+paragraph-wise and preserve blank-line structure.
+
+```
+GET    jellyplay/anilist/reviews?anilistId= → { reviews: { siteUrl?, reviews: [{ author?, authorUrl?, summary?, body, score?, rating, ratingAmount, createdAt?, url? }] } }
+POST   jellyplay/translation                body { text, target } → { result: { translated, target } } | 400 {error: "translation-unconfigured"|"translation-failed"}
+GET    jellyplay/translation/languages      → { languages: [string] }
+```
+
 ## Newsletter (`newsletter`) — root-level routes (pre-existing client stubs)
 
 ```

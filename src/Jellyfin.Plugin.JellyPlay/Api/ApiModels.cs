@@ -945,6 +945,32 @@ public sealed record WikidataAwardsDto(
 /// <summary>Chart ribbons for one title (RT Certified Fresh + Letterboxd Top 250 rank).</summary>
 public sealed record AwardRibbonsDto(bool CertifiedFresh, int? LetterboxdRank);
 
+/// <summary>One AniList review (body already sanitized server-side).</summary>
+public sealed record AniListReviewDto(
+    string? Author,
+    string? AuthorUrl,
+    string? Summary,
+    string Body,
+    int? Score,
+    int Rating,
+    int RatingAmount,
+    string? CreatedAt,
+    string? Url);
+
+/// <summary>AniList reviews payload for one anime (top 10 by rating).</summary>
+public sealed record AniListReviewsDto(string? SiteUrl, IReadOnlyList<AniListReviewDto> Reviews);
+
+/// <summary>Review translation write body (English source → target language code).</summary>
+public sealed class TranslationRequest
+{
+    public string Text { get; set; } = string.Empty;
+
+    public string Target { get; set; } = string.Empty;
+}
+
+/// <summary>Translation result.</summary>
+public sealed record TranslationResultDto(string Translated, string Target);
+
 /// <summary>Admin look-override write body.</summary>
 public sealed class TagLookOverrideRequest
 {
