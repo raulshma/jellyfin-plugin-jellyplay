@@ -4782,6 +4782,14 @@
         },
         {
             "ns": "prefs",
+            "key": "media_tag_config",
+            "label": "Media Tag Config",
+            "description": "",
+            "group": "Library",
+            "valueType": "string"
+        },
+        {
+            "ns": "prefs",
             "key": "wifi_only_downloads",
             "label": "Wifi Only Downloads",
             "description": "",
