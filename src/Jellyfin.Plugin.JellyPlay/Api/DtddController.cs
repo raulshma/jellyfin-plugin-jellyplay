@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
 /// <summary>
-/// DoesTheDogDie content warnings (Wave 4.3): cached per-title verdicts,
+/// DoesTheDogDie content warnings: cached per-title verdicts,
 /// the topic catalog for the tracked-triggers picker, and the budget
 /// snapshot (admin).
 /// </summary>

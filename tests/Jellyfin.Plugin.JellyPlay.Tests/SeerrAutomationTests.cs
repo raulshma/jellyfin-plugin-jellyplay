@@ -14,7 +14,7 @@ using Xunit;
 
 namespace Jellyfin.Plugin.JellyPlay.Tests;
 
-/// <summary>Wave 3.6: automation folds, collection candidate pick, arr queue parsing, arrival keys.</summary>
+/// <summary>Automation folds, collection candidate pick, arr queue parsing, arrival keys.</summary>
 public sealed class SeerrAutomationTests : TempDatabaseFixture
 {
     private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 1, 10, 12, 0, 0, TimeSpan.Zero));

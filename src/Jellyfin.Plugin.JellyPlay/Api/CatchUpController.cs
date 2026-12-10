@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
 /// <summary>
-/// Catch Up triage deck (Wave 4.3): per-user deck-action recording + undo,
+/// Catch Up triage deck: per-user deck-action recording + undo,
 /// the caller's dismissed set for the sampler, and the admin Feed/Summary.
 /// </summary>
 [ApiController]

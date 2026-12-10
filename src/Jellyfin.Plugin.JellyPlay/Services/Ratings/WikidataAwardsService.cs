@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Ratings;
 
 /// <summary>
-/// Wikidata detailed awards (Wave 4.3): SPARQL won/nominated claims for a
+/// Wikidata detailed awards: SPARQL won/nominated claims for a
 /// title (direct awards UNION person awards qualified "for work") or a
 /// person (own claims with their works), cached in SQLite (30d hits /
 /// 7d confirmed misses). The public SPARQL endpoint needs no key.
@@ -135,7 +135,7 @@ public sealed class WikidataAwardsService
         }
     }
 
-    // ── SPARQL builders (JE-parity shapes) ────────────────────────────────
+    // ── SPARQL builders ────────────────────────────────
 
     internal static string BuildTitleQuery(string mediaType, string tmdbId)
     {

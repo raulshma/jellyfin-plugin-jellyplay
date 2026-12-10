@@ -12,7 +12,7 @@ using Xunit;
 
 namespace Jellyfin.Plugin.JellyPlay.Tests;
 
-/// <summary>Wave 4.2: MDBList account-status parse, community/critic normalization + aliases, overwrite guard, fetch reserve loop, arr/audio tag folds.</summary>
+/// <summary>MDBList account-status parse, community/critic normalization + aliases, overwrite guard, fetch reserve loop, arr/audio tag folds.</summary>
 public sealed class MdblistAndTagSyncTests
 {
     private static RatingEntry R(string source, double? value) => new(source, value, null, null);

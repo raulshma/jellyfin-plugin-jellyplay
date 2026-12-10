@@ -17,7 +17,7 @@ using Xunit;
 
 namespace Jellyfin.Plugin.JellyPlay.Tests;
 
-/// <summary>Wave 4.3 Leaving Soon: Maintainerr/Reclaimerr parse folds, snapshot replace, tag patching, v22 migration.</summary>
+/// <summary>Leaving Soon: Maintainerr/Reclaimerr parse folds, snapshot replace, tag patching, v22 migration.</summary>
 public sealed class LeavingSoonTests : TempDatabaseFixture
 {
     private readonly FakeTimeProvider _clock = new();

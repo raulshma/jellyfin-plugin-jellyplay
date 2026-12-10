@@ -16,7 +16,7 @@ using Newtonsoft.Json.Linq;
 namespace Jellyfin.Plugin.JellyPlay.Services.Maintenance;
 
 /// <summary>
-/// Maintenance Mode domain (Wave 3.5): manual + daily-scheduled windows,
+/// Maintenance Mode domain: manual + daily-scheduled windows,
 /// crash-safe lock journaling (pre-lock policy facts written BEFORE any
 /// account changes; startup recovery restores when no window is active),
 /// SSE state broadcasts, and the 15-minute playback reminder cadence.

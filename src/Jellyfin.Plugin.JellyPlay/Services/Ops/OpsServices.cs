@@ -19,7 +19,7 @@ using Newtonsoft.Json.Linq;
 namespace Jellyfin.Plugin.JellyPlay.Services.Ops;
 
 /// <summary>
-/// Server branding (Wave 4.4): the admin-set logo/splash/banner URLs +
+/// Server branding: the admin-set logo/splash/banner URLs +
 /// server-name override, served to clients (login pre-auth included) and
 /// proxied same-origin by the branding asset middleware.
 /// </summary>
@@ -93,7 +93,7 @@ public sealed class BrandingService
 }
 
 /// <summary>
-/// Client cache invalidation (Wave 4.4): a monotonic epoch persisted in
+/// Client cache invalidation: a monotonic epoch persisted in
 /// SQLite; bumping broadcasts `cache-invalidated` over the events stream
 /// so connected clients wipe their caches immediately, and late joiners
 /// compare `GET cache/epoch` at connect.
@@ -130,7 +130,7 @@ public sealed class CacheInvalidationService
 }
 
 /// <summary>
-/// Opt-in usage event counters (Wave 4.4): daily per-event counts with a
+/// Opt-in usage event counters: daily per-event counts with a
 /// local admin preview; the payload leaves only to the admin-configured
 /// endpoint (daily send task) — never a hardcoded collector.
 /// </summary>
@@ -254,7 +254,7 @@ public sealed class UsageEventCounterService
 }
 
 /// <summary>
-/// Admin What's New (Wave 4.4): the compiled-in per-setting jump list —
+/// Admin What's New: the compiled-in per-setting jump list —
 /// each entry names the settings key it landed with and the client route
 /// kind that opens its leaf, so admins can jump straight to new knobs.
 /// </summary>
@@ -270,7 +270,7 @@ public static class WhatsNewService
 }
 
 /// <summary>
-/// Live sessions fold (Wave 4.4): every actively playing session for the
+/// Live sessions fold: every actively playing session for the
 /// header widget. Non-admin viewers get the remote endpoint redacted;
 /// admins keep the full value (their existing sessions surface parity).
 /// </summary>

@@ -46,7 +46,7 @@ public sealed record ArrPathMappingPublic(long Id, long ServerId, string Jellyfi
 public sealed record ArrProbeResult(bool Reachable, int? StatusCode);
 
 /// <summary>
-/// The *arr bridge module (Wave 2.3): encrypted Sonarr/Radarr/Bazarr/Shoko
+/// The *arr bridge module: encrypted Sonarr/Radarr/Bazarr/Shoko
 /// server configs + per-instance path mappings in the plugin database, the
 /// <c>arr-bridge</c>/<c>shoko</c> capability predicates, and the reachability
 /// probe behind the admin status endpoint. Keys are SecretBox-encrypted at

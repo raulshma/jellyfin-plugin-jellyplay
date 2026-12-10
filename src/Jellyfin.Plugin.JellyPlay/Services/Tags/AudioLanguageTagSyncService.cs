@@ -14,9 +14,9 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Tags;
 
 /// <summary>
-/// Audio-language tag sync (Wave 4.2): writes each movie/series' audio
+/// Audio-language tag sync: writes each movie/series' audio
 /// languages (from the tag cache's language group) as prefixed Jellyfin
-/// tags (`JE Language: English`), cleaned up when a language disappears.
+/// tags, cleaned up when a language disappears.
 /// Detail screens render them as clickable synced-tag chips.
 /// </summary>
 public sealed class AudioLanguageTagSyncService

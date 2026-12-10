@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Jellyfin.Plugin.JellyPlay.Tests;
 
-/// <summary>Wave 4.3 Catch Up: record validation, feed viewer scoping, undo semantics, summary folds, v18 migration.</summary>
+/// <summary>Catch Up: record validation, feed viewer scoping, undo semantics, summary folds, v18 migration.</summary>
 public sealed class CatchUpTests : TempDatabaseFixture
 {
     private readonly FakeTimeProvider _clock = new();

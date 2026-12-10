@@ -12,7 +12,7 @@ using Xunit;
 namespace Jellyfin.Plugin.JellyPlay.Tests;
 
 /// <summary>
-/// Wave 2.3 *arr bridge: encrypted server storage (service + real SQLite +
+/// *arr bridge: encrypted server storage (service + real SQLite +
 /// real SecretBox), capability predicates, mapping CRUD/cascade, the pure
 /// proxy rewrite, and the reachability probe over a fake transport.
 /// </summary>

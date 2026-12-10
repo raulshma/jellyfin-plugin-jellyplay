@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
 /// <summary>
-/// Branding asset proxy (Wave 4.4): serves the admin-configured
+/// Branding asset proxy: serves the admin-configured
 /// logo/splash/banner at same-origin `/jellyplay/branding/assets/{slot}`
 /// paths (the [BrandingAssetStartupFilter] seam — ADR-0001's one
 /// interception point). Only the three configured slots resolve; fetches

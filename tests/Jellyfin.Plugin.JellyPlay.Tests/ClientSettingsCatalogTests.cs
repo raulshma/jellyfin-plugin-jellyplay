@@ -79,7 +79,7 @@ public sealed class ClientSettingsCatalogTests
         // (downmix 0–12 dB, slideshow 3–60 s, screensaver pause 1–60 min,
         // preroll 5–120 s, reader typography/speech, poster size 0.7–1.4,
         // downloads 1–6 concurrent; the rest floor-at-zero). The v0.11.8
-        // settings wave added the detail-page density limits, ExoPlayer
+        // settings batch added the detail-page density limits, ExoPlayer
         // buffer ms, home-chrome timings/limits and video overlay timings
         // below — verified against the regenerated artifact (byte-identical
         // to the client's PreferenceSpec declarations). A new bound must
@@ -98,8 +98,8 @@ public sealed class ClientSettingsCatalogTests
                 "autoplay_episode_limit",
                 "pause_screensaver_after_minutes",
                 "next_up_button_preroll_sec",
-                // Wave 1.3 pause-details delay (0–60 s) — its bound landed with
-                // the artifact regen but this pin was missed; caught in Wave 2.3.
+                // Pause-details delay (0–60 s) — its bound landed with
+                // the artifact regen but this pin was missed; caught in review.
                 "pause_details_delay_seconds",
                 "reader_font_size_px",
                 "reader_line_height_pct",
@@ -114,7 +114,7 @@ public sealed class ClientSettingsCatalogTests
                 "auto_download_lookahead",
                 "auto_download_max_per_pass",
                 "auto_download_keep_days",
-                // v0.11.8 settings wave.
+                // v0.11.8 settings batch.
                 "detail_cast_see_all_limit",
                 "detail_franchise_box_limit",
                 "detail_franchise_member_limit",

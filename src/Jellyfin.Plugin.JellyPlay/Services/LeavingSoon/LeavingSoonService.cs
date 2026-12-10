@@ -22,7 +22,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.LeavingSoon;
 
 /// <summary>
-/// Leaving Soon (Wave 4.3): Maintainerr + Reclaimerr removal watch. The
+/// Leaving Soon: Maintainerr + Reclaimerr removal watch. The
 /// refresh sweep snapshots dated removals into SQLite (schema v22) and
 /// patches the tag-cache Leaving fact per item; keep/postpone/mark/
 /// request-removal actions proxy to the governing provider.
@@ -790,7 +790,7 @@ public sealed class LeavingSoonService
         long DeleteAtMs,
         long? SizeBytes);
 
-    /// <summary>Reads one /api/v1/leaving-soon page into members (pure; JE field parity).</summary>
+    /// <summary>Reads one /api/v1/leaving-soon page into members (pure).</summary>
     public static IReadOnlyList<ReclaimerrMember> ParseReclaimerrLeaving(
         IReadOnlyList<JsonElement> entries, long nowMs)
     {

@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
 /// <summary>
-/// Hidden Content state (Wave 3.2): the caller's global/scoped suppressions,
+/// Hidden Content state: the caller's global/scoped suppressions,
 /// plus the admin cross-user faces (list/hide/unhide/clear for another
 /// account). The response middleware reads the same store server-side.
 /// </summary>

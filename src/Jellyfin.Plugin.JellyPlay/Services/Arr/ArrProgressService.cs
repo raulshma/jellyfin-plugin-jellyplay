@@ -16,7 +16,7 @@ namespace Jellyfin.Plugin.JellyPlay.Services.Arr;
 public sealed record ArrItemProgress(string Key, double Fraction, string State, string Kind);
 
 /// <summary>
-/// Live *arr download progress by provider key (Wave 3.6): polls the
+/// Live *arr download progress by provider key: polls the
 /// Sonarr/Radarr queues through the bridge sender seam (server-held keys),
 /// folds sizeleft/size into a fraction, and memoizes 10s so poster rings
 /// across every client share one upstream read per window.

@@ -9,7 +9,7 @@ using Timer = System.Threading.Timer;
 namespace Jellyfin.Plugin.JellyPlay.Services.Maintenance;
 
 /// <summary>
-/// The 30-second maintenance tick (Wave 3.5): startup crash recovery, then
+/// The 30-second maintenance tick: startup crash recovery, then
 /// <see cref="MaintenanceService.EvaluateAndApply"/> per tick so manual and
 /// daily windows open/close on time and lock transitions broadcast once.
 /// </summary>
@@ -65,7 +65,7 @@ public sealed class MaintenanceScheduleService : IHostedService, IDisposable
 }
 
 /// <summary>
-/// Playback-start reminder (Wave 3.5): during an active window, non-admin
+/// Playback-start reminder: during an active window, non-admin
 /// users starting playback get the maintenance SSE nudge at most once per
 /// 15 minutes per user.
 /// </summary>

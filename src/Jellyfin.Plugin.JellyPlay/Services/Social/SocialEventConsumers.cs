@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Social;
 
 /// <summary>
-/// Activity sightings from host playback stops (Wave 3.4): a stop at ≥5% of
+/// Activity sightings from host playback stops: a stop at ≥5% of
 /// runtime records a "watched" row. Fail-open like every consumer here.
 /// </summary>
 public sealed class PlaybackStoppedActivityConsumer : IEventConsumer<PlaybackStopEventArgs>
@@ -57,7 +57,7 @@ public sealed class PlaybackStoppedActivityConsumer : IEventConsumer<PlaybackSto
 }
 
 /// <summary>
-/// Activity sightings from user-data saves (Wave 3.4): a save whose data is
+/// Activity sightings from user-data saves: a save whose data is
 /// favorited records a "favorited" row (the service de-dupes per hour).
 /// </summary>
 public sealed class UserDataSaveActivityConsumer : IEventConsumer<UserDataSaveEventArgs>

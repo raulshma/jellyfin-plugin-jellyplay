@@ -16,7 +16,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Ratings;
 
 /// <summary>
-/// MDBList batch fetch + Jellyfin rating sync (Wave 4.2): the fetch pass
+/// MDBList batch fetch + Jellyfin rating sync: the fetch pass
 /// warms the per-IMDb ratings cache for library titles while respecting a
 /// quota reserve (it stops spending once the remaining account quota would
 /// drop to the reserve floor); the sync pass copies cached scores into

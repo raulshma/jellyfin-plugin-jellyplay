@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
 /// <summary>
-/// Server ops (Wave 4.4): branding read/write, active-streams widget data,
+/// Server ops: branding read/write, active-streams widget data,
 /// cache-invalidation epoch, Admin What's New, and usage counters.
 /// </summary>
 [ApiController]

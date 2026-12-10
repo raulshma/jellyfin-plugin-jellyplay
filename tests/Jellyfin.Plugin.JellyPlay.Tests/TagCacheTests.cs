@@ -13,7 +13,7 @@ using Xunit;
 
 namespace Jellyfin.Plugin.JellyPlay.Tests;
 
-/// <summary>Wave 4.1 extended media tags: compute folds, delta/facets/strip reads, look-override cap, Matroska cache, v17 migration.</summary>
+/// <summary>Extended media tags: compute folds, delta/facets/strip reads, look-override cap, Matroska cache, v17 migration.</summary>
 public sealed class TagCacheTests : TempDatabaseFixture
 {
     private readonly FakeTimeProvider _clock = new();

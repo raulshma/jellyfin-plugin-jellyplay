@@ -6,7 +6,7 @@ using Newtonsoft.Json.Linq;
 namespace Jellyfin.Plugin.JellyPlay.Services.Hidden;
 
 /// <summary>
-/// The pure JSON half of Hidden Content (Wave 3.2): drops suppressed items
+/// The pure JSON half of Hidden Content: drops suppressed items
 /// (direct id, series inheritance, hidden people) from item arrays —
 /// root arrays (Resume/Latest/Suggestions) and `Items` arrays of query
 /// results (with `TotalRecordCount` decremented to match) — and filters

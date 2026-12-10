@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Jellyfin.Plugin.JellyPlay.Tests;
 
-/// <summary>Wave 3.1 Spoiler Guard: protection store, pending cap/promotion, pure folds, payload transform, and the Skia blur.</summary>
+/// <summary>Spoiler Guard: protection store, pending cap/promotion, pure folds, payload transform, and the Skia blur.</summary>
 public sealed class SpoilerGuardTests : TempDatabaseFixture
 {
     private readonly FakeTimeProvider _clock = new();

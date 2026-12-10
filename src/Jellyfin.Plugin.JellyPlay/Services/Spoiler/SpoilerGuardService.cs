@@ -8,7 +8,7 @@ using Jellyfin.Plugin.JellyPlay.Storage.Models;
 namespace Jellyfin.Plugin.JellyPlay.Services.Spoiler;
 
 /// <summary>
-/// Spoiler Guard domain service (Wave 3.1): per-user protections, pending
+/// Spoiler Guard domain service: per-user protections, pending
 /// Seerr pre-arms, category overrides, and the pure auto-enable folds the
 /// playback/library hooks consume. Image treatment lives in
 /// <see cref="ImageBlurService"/>; response shaping lives in the middleware's

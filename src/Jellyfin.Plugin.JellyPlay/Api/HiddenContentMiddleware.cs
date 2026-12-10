@@ -30,7 +30,7 @@ public sealed class HiddenContentStartupFilter : IStartupFilter
 }
 
 /// <summary>
-/// Wave 3.2 response shaping for GET JSON outside /jellyplay/*: drops the
+/// Response shaping for GET JSON outside /jellyplay/*: drops the
 /// calling user's hidden items (global + the surface scope the path maps
 /// to — see <see cref="HiddenContentService.ScopeForPath"/>) from item
 /// arrays and cast lists. Fail-open: any failure writes the original body

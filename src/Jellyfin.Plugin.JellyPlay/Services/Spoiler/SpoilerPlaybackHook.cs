@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Spoiler;
 
 /// <summary>
-/// S1E1 auto-protect hook (Wave 3.1): when playback starts on season 1
+/// S1E1 auto-protect hook: when playback starts on season 1
 /// episode 1 and the series has zero played episodes for this user, the
 /// series joins their guard list. Pure verdict:
 /// <see cref="SpoilerGuardService.ShouldAutoProtectOnPlaybackStart"/>; this

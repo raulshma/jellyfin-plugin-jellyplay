@@ -16,7 +16,7 @@ using Xunit;
 
 namespace Jellyfin.Plugin.JellyPlay.Tests;
 
-/// <summary>Wave 4.3 Wikidata: SPARQL grouping folds, query shapes, ribbons folds, cache freshness, v20 migration.</summary>
+/// <summary>Wikidata: SPARQL grouping folds, query shapes, ribbons folds, cache freshness, v20 migration.</summary>
 public sealed class WikidataTests : TempDatabaseFixture
 {
     private readonly FakeTimeProvider _clock = new();

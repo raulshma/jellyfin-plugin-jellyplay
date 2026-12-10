@@ -355,7 +355,7 @@ public class AnalyticsConfig
 }
 
 /// <summary>
-/// Server-side Spoiler Guard (Wave 3.1): per-user protections for
+/// Server-side Spoiler Guard: per-user protections for
 /// unwatched series/movies/collections, enforced by the response middleware
 /// (metadata stripping + artwork blur/stock-card substitution) and mirrored
 /// by clients for surfaces the middleware cannot reach. The `spoiler-guard`
@@ -396,7 +396,7 @@ public class SpoilerConfig
 }
 
 /// <summary>
-/// Full Hidden Content (Wave 3.2): per-user global + scoped suppressions
+/// Full Hidden Content: per-user global + scoped suppressions
 /// (continue-watching / next-up / home) enforced by the response middleware
 /// and mirrored by clients. The `hidden-content` capability key advertises
 /// only while enabled.
@@ -408,7 +408,7 @@ public class HiddenConfig
 }
 
 /// <summary>
-/// Video playback bookmarks (Wave 3.2/3.3): timestamped pins per item with
+/// Video playback bookmarks: timestamped pins per item with
 /// provider-id fallback matching after library replacement. The
 /// `video-bookmarks` capability key advertises only while enabled.
 /// (The book-reader `bookmarks` feature is a separate store — untouched.)
@@ -420,7 +420,7 @@ public class VideoBookmarksConfig
 }
 
 /// <summary>
-/// Household social layer (Wave 3.4): shared user reviews + the household
+/// Household social layer: shared user reviews + the household
 /// activity feed. Each capability key advertises only while its switch is on.
 /// </summary>
 public class SocialConfig
@@ -443,7 +443,7 @@ public class SocialConfig
 }
 
 /// <summary>
-/// Maintenance Mode (Wave 3.5): manual + daily-scheduled windows during
+/// Maintenance Mode: manual + daily-scheduled windows during
 /// which non-admin accounts (or their remote access) lock, with a
 /// crash-safe SQLite lock journal so pre-lock account state always
 /// restores. The `maintenance-mode` key advertises only while enabled.
@@ -455,7 +455,7 @@ public class MaintenanceConfig
 }
 
 /// <summary>
-/// Server-side Seerr automations (Wave 3.6): auto season/movie requests,
+/// Server-side Seerr automations: auto season/movie requests,
 /// auto request removal, bidirectional watchlist sync, debounced
 /// recently-added scans, and Jellyfin→Seerr user import + permission
 /// audit. OFF by default — automations create requests in the user's
@@ -497,7 +497,7 @@ public class AutomationsConfig
 }
 
 /// <summary>
-/// Extended media tags (Wave 4.1): the server-side tag cache behind the
+/// Extended media tags: the server-side tag cache behind the
 /// clients' poster-tag overlays. Every tag group (quality, genre, language,
 /// age rating, named ratings, awards, status, logos, custom rules, people)
 /// is computed here once from library metadata + media streams, cached in
@@ -531,9 +531,9 @@ public class MediaTagsConfig
 }
 
 /// <summary>
-/// Metadata tag sync (Wave 4.2): scheduled tasks that mirror *arr tags and
-/// audio languages into Jellyfin item tags (`JE Arr Tag: …`,
-/// `JE Language: …`) so clients render them as clickable synced-tag chips.
+/// Metadata tag sync: scheduled tasks that mirror *arr tags and
+/// audio languages into Jellyfin item tags (the configured tag prefixes)
+/// so clients render them as clickable synced-tag chips.
 /// Both syncs default OFF — they edit library metadata.
 /// </summary>
 public class TagSyncConfig
@@ -553,7 +553,7 @@ public class TagSyncConfig
 }
 
 /// <summary>
-/// Catch Up triage log (Wave 4.3): the rotating server-side record of deck
+/// Catch Up triage log: the rotating server-side record of deck
 /// actions (watched / dismissed / watchlisted) behind the Admin Feed +
 /// Summary. Undos delete the caller's latest row, so summaries always
 /// reflect net actions. The `catch-up` key advertises only while enabled.
@@ -568,7 +568,7 @@ public class CatchUpConfig
 }
 
 /// <summary>
-/// DoesTheDogDie content warnings (Wave 4.3): server-cached community
+/// DoesTheDogDie content warnings: server-cached community
 /// trigger votes behind the detail-screen severity chips. The free tier is
 /// 5,000 requests/month — the 30d-hit / 14d-miss cache and the monthly
 /// budget guard keep lookups inside it.
@@ -586,7 +586,7 @@ public class DtddConfig
 }
 
 /// <summary>
-/// Wikidata detailed awards (Wave 4.3): cached SPARQL award claims on
+/// Wikidata detailed awards: cached SPARQL award claims on
 /// movies/series/persons. No API key (the public SPARQL endpoint); results
 /// cache for 30 days (hits) / 7 days (misses).
 /// </summary>
@@ -600,7 +600,7 @@ public class WikidataConfig
 }
 
 /// <summary>
-/// AniList reviews + review translation (Wave 4.3): AniList needs no key;
+/// AniList reviews + review translation: AniList needs no key;
 /// translation proxies an admin-configured LibreTranslate instance (no
 /// hardcoded endpoint — empty URL disables translation).
 /// </summary>
@@ -620,7 +620,7 @@ public class ReviewsExtraConfig
 }
 
 /// <summary>
-/// Leaving Soon (Wave 4.3): Maintainerr + Reclaimerr removal watch. The
+/// Leaving Soon: Maintainerr + Reclaimerr removal watch. The
 /// refresh sweep snapshots dated removals into the plugin database (the
 /// `leaving-soon` key advertises only while an endpoint is configured).
 /// Keys are server-held config (the Seerr ApiKey precedent) and never
@@ -648,7 +648,7 @@ public class LeavingSoonConfig
 }
 
 /// <summary>
-/// Opt-in usage statistics (Wave 4.4): daily per-event counters clients
+/// Opt-in usage statistics: daily per-event counters clients
 /// increment counter-permitting; the admin preview is always local, and
 /// the payload leaves the server ONLY to the admin-configured endpoint
 /// (never a hardcoded collector). Off by default.

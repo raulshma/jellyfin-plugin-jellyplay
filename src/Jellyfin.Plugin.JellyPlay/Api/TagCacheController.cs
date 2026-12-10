@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
 /// <summary>
-/// Extended media tags (Wave 4.1): the incremental tag-cache feed
+/// Extended media tags: the incremental tag-cache feed
 /// (<c>GET tag-cache/{userId}?since=&amp;filterRevision=&amp;knownStrip=&amp;facets=1</c>),
 /// on-demand single-item entries (person items included), and the admin
 /// per-item look overrides (≤500 server-wide keys).

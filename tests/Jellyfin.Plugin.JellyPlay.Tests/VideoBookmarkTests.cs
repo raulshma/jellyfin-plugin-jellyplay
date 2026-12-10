@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Jellyfin.Plugin.JellyPlay.Tests;
 
-/// <summary>Wave 3.3 Video Bookmarks: CRUD, exact/provider resolution, merge, offset, relink.</summary>
+/// <summary>Video Bookmarks: CRUD, exact/provider resolution, merge, offset, relink.</summary>
 public sealed class VideoBookmarkTests : TempDatabaseFixture
 {
     private readonly FakeTimeProvider _clock = new();

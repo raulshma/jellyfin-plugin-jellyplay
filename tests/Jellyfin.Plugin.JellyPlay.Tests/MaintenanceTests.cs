@@ -17,7 +17,7 @@ using UserEntity = Jellyfin.Database.Implementations.Entities.User;
 
 namespace Jellyfin.Plugin.JellyPlay.Tests;
 
-/// <summary>Wave 3.5 Maintenance: window folds, message rendering, journaled lock/restore, crash recovery.</summary>
+/// <summary>Maintenance: window folds, message rendering, journaled lock/restore, crash recovery.</summary>
 public sealed class MaintenanceTests : TempDatabaseFixture
 {
     private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 1, 5, 12, 0, 0, TimeSpan.Zero));

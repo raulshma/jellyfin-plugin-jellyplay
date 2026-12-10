@@ -554,7 +554,7 @@ public sealed record AnalyticsMeTotals(
     long UniqueItems);
 
 // ---------------------------------------------------------------------------
-// Spoiler Guard (GET/POST jellyplay/spoiler/*, Wave 3.1)
+// Spoiler Guard (GET/POST jellyplay/spoiler/*)
 // ---------------------------------------------------------------------------
 
 /// <summary>One protection row as clients see it (kind: series|movie|collection).</summary>
@@ -613,7 +613,7 @@ public sealed class SpoilerOverrideRequest
 }
 
 // ---------------------------------------------------------------------------
-// Hidden Content (GET/POST/DELETE jellyplay/hidden*, Wave 3.2)
+// Hidden Content (GET/POST/DELETE jellyplay/hidden*)
 // ---------------------------------------------------------------------------
 
 /// <summary>One hidden-content row as clients see it.</summary>
@@ -643,7 +643,7 @@ public sealed class HiddenClearRequest
 }
 
 // ---------------------------------------------------------------------------
-// Video bookmarks (GET/POST/DELETE jellyplay/video-bookmarks*, Wave 3.3)
+// Video bookmarks (GET/POST/DELETE jellyplay/video-bookmarks*)
 // ---------------------------------------------------------------------------
 
 /// <summary>One video bookmark as clients see it (matchKind: exact | provider).</summary>
@@ -707,7 +707,7 @@ public sealed class VideoBookmarkRelinkRequest
 }
 
 // ---------------------------------------------------------------------------
-// Household reviews & activity feed (jellyplay/reviews*, jellyplay/activity, Wave 3.4)
+// Household reviews & activity feed (jellyplay/reviews*, jellyplay/activity)
 // ---------------------------------------------------------------------------
 
 /// <summary>One household review as clients see it (rating 1.0–5.0 by 0.5, null = text-only).</summary>
@@ -744,7 +744,7 @@ public sealed record ActivityEntryDto(
     long Ts);
 
 // ---------------------------------------------------------------------------
-// Maintenance Mode (jellyplay/maintenance*, Wave 3.5)
+// Maintenance Mode (jellyplay/maintenance*)
 // ---------------------------------------------------------------------------
 
 /// <summary>The evaluated maintenance state as clients see it (message already rendered).</summary>
@@ -758,7 +758,7 @@ public sealed record MaintenanceStateDto(
     string? LockMode,
     int LockedCount);
 
-/// <summary>One permission-audit row (Wave 3.6): Jellyfin admin-ness vs the linked Seerr account.</summary>
+/// <summary>One permission-audit row: Jellyfin admin-ness vs the linked Seerr account.</summary>
 public sealed record SeerrPermissionAuditEntry(
     string JellyfinUserId,
     string JellyfinUsername,
@@ -789,7 +789,7 @@ public sealed class MaintenanceRequest
 }
 
 // ---------------------------------------------------------------------------
-// Extended media tags (jellyplay/tag-cache*, Wave 4.1)
+// Extended media tags (jellyplay/tag-cache*)
 // ---------------------------------------------------------------------------
 
 /// <summary>One named-rating chip fact (community/critic/MDBList sources + household average) in its native scale.</summary>
@@ -822,7 +822,7 @@ public sealed record TagPeopleDto(
     string? BirthPlace,
     int? AgeAtRelease);
 
-/// <summary>Leaving-soon fact (status tier 1), populated by the leaving-soon refresh (Wave 4.3).</summary>
+/// <summary>Leaving-soon fact (status tier 1), populated by the leaving-soon refresh.</summary>
 public sealed record TagLeavingDto(long LeavesAt, string ProviderKey);
 
 /// <summary>

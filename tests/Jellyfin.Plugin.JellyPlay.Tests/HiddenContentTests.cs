@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Jellyfin.Plugin.JellyPlay.Tests;
 
-/// <summary>Wave 3.2 Hidden Content: store CRUD, scope sets, path-scope fold, payload transform, CW-on-resume clear.</summary>
+/// <summary>Hidden Content: store CRUD, scope sets, path-scope fold, payload transform, CW-on-resume clear.</summary>
 public sealed class HiddenContentTests : TempDatabaseFixture
 {
     private readonly FakeTimeProvider _clock = new();

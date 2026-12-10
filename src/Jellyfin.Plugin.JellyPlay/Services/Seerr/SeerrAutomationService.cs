@@ -23,7 +23,7 @@ using Newtonsoft.Json.Linq;
 namespace Jellyfin.Plugin.JellyPlay.Services.Seerr;
 
 /// <summary>
-/// Server-side Seerr automations (Wave 3.6): auto season/movie requests on
+/// Server-side Seerr automations: auto season/movie requests on
 /// playback, auto request removal once watched, bidirectional watchlist
 /// sync with retention proofs, debounced recently-added scans, and
 /// Jellyfin→Seerr user import + permission audit. OFF by default
@@ -612,8 +612,9 @@ public sealed class SeerrAutomationService
             return false;
         }
 
-        // Any Jellyfin user having watched it all frees the quota (JE semantics are
-        // requester-scoped; the server-side pass approximates with any-user-watched).
+        // Any Jellyfin user having watched it all frees the quota (the
+        // requester-scoped wire semantic, approximated server-side with
+        // any-user-watched).
         foreach (var user in _users?.GetUsers() ?? [])
         {
             if (IsFullyWatched(user, item))

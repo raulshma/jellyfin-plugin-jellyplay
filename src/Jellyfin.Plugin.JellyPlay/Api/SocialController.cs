@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
 /// <summary>
-/// Household reviews + activity feed (Wave 3.4): per-item reviews with the
+/// Household reviews + activity feed: per-item reviews with the
 /// visible household average, the caller's review write/delete, admin
 /// delete, and the viewer-filtered activity feed.
 /// </summary>

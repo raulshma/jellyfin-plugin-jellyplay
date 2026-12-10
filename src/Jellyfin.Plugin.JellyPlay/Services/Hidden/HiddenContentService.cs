@@ -8,7 +8,7 @@ using Jellyfin.Plugin.JellyPlay.Storage.Models;
 namespace Jellyfin.Plugin.JellyPlay.Services.Hidden;
 
 /// <summary>
-/// Hidden Content domain service (Wave 3.2): per-user global/scoped
+/// Hidden Content domain service: per-user global/scoped
 /// suppressions (global / continuewatching / nextup / home), the
 /// surface-scope path fold the middleware consumes, and the CW-on-resume
 /// clear the playback hook drives. Response shaping lives in

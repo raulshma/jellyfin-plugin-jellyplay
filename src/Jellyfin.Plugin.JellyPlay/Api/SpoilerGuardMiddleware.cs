@@ -35,7 +35,7 @@ public sealed class SpoilerGuardStartupFilter : IStartupFilter
 }
 
 /// <summary>
-/// Wave 3.1 response shaping for GET traffic outside /jellyplay/*: buffers
+/// Response shaping for GET traffic outside /jellyplay/*: buffers
 /// JSON item payloads and strips spoiler fields from protected unplayed
 /// items (<see cref="SpoilerPayloadTransform"/>), and blurs/substitutes
 /// artwork for protected unplayed items. Fail-open everywhere — any

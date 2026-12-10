@@ -8,7 +8,7 @@ using Jellyfin.Plugin.JellyPlay.Api;
 namespace Jellyfin.Plugin.JellyPlay.Services.Tags;
 
 /// <summary>
-/// Pure tag folds (Wave 4.1): every classification the tag cache computes —
+/// Pure tag folds: every classification the tag cache computes —
 /// resolution, source, edition, codecs, HDR, TRaSH audio ranking, language
 /// identity/coverage, status labels, people tags, custom-rule matching and
 /// series quality aggregation — as host-free functions over primitives, so

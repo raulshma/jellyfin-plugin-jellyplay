@@ -15,7 +15,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Dtdd;
 
 /// <summary>
-/// DoesTheDogDie proxy + cache (Wave 4.3): per-title warning lookups cached
+/// DoesTheDogDie proxy + cache: per-title warning lookups cached
 /// in SQLite (30d found / 14d confirmed-miss / 1h unconfirmed-retry) behind
 /// the monthly-budget guard (rate-limit headers tracked; the configured
 /// reserve stops new lookups). The 30-day topic catalog backs the client's

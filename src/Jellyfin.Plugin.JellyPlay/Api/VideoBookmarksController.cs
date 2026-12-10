@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
 /// <summary>
-/// Video playback bookmarks (Wave 3.3) — timestamped pins distinct from the
+/// Video playback bookmarks — timestamped pins distinct from the
 /// book-reader bookmarks (`jellyplay/bookmarks`, untouched). Reads resolve
 /// exact item matches plus provider-id fallbacks; writes are owner-scoped.
 /// </summary>

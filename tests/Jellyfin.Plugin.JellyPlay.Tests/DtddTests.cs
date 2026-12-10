@@ -15,7 +15,7 @@ using Xunit;
 
 namespace Jellyfin.Plugin.JellyPlay.Tests;
 
-/// <summary>Wave 4.3 DTDD: search/detail folds, freshness windows, budget guard, cached round-trip, v19 migration.</summary>
+/// <summary>DTDD: search/detail folds, freshness windows, budget guard, cached round-trip, v19 migration.</summary>
 public sealed class DtddTests : TempDatabaseFixture
 {
     private readonly FakeTimeProvider _clock = new();

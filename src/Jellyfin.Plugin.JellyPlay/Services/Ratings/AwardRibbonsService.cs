@@ -8,8 +8,8 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Ratings;
 
 /// <summary>
-/// Chart ribbons (Wave 4.3): RT Certified Fresh (MDBList tomatoes entry's
-/// certified flag, cache-only like JE's poster reads) and Letterboxd
+/// Chart ribbons: RT Certified Fresh (MDBList tomatoes entry's
+/// certified flag, cache-only like the poster reads) and Letterboxd
 /// Top 250 rank (ranked MDBList list snapshot). Both degrade to absent
 /// ribbons — never wrong ones — when their source is unconfigured/cold.
 /// </summary>

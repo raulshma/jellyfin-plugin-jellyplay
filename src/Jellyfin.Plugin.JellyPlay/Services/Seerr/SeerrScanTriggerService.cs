@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Seerr;
 
 /// <summary>
-/// Debounced recently-added scan trigger (Wave 3.6): library ItemAdded
+/// Debounced recently-added scan trigger: library ItemAdded
 /// bursts coalesce into one Seerr recently-added scan after the configured
 /// debounce window, so a season import does not stampede the scan job.
 /// </summary>

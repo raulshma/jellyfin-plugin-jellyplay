@@ -25,7 +25,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Tags;
 
 /// <summary>
-/// Extended media-tags engine (Wave 4.1): computes all ten tag groups per
+/// Extended media-tags engine: computes all ten tag groups per
 /// library item (quality, genre, language, age rating, named ratings,
 /// awards, status, logos, custom rules, people) from host metadata + media
 /// streams, caches one payload per item in SQLite, and serves incremental
@@ -176,7 +176,7 @@ public sealed class TagCacheService
 
     /// <summary>
     /// Patches the Leaving fact (status tier 1) on one cached entry without
-    /// a rebuild (Wave 4.3): the leaving-soon sweep owns this facet.
+    /// a rebuild: the leaving-soon sweep owns this facet.
     /// </summary>
     public void PatchLeaving(string itemId, TagLeavingDto? leaving)
     {
@@ -476,7 +476,7 @@ public sealed class TagCacheService
                 }
             }
 
-            // Chart ribbons (Wave 4.3): RT Certified Fresh + Letterboxd Top 250.
+            // Chart ribbons: RT Certified Fresh + Letterboxd Top 250.
             if (_ribbons is not null)
             {
                 try

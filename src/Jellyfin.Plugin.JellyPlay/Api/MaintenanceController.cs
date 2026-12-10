@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
 /// <summary>
-/// Maintenance Mode (Wave 3.5): the anonymous public state for the login
+/// Maintenance Mode: the anonymous public state for the login
 /// screen, the authenticated full state for in-app banners, and the admin
 /// window writes. The scheduler service applies/expires windows; writes
 /// here apply immediately.

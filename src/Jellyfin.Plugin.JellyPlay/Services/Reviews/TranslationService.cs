@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Reviews;
 
 /// <summary>
-/// Review translation (Wave 4.3): plugin-proxied LibreTranslate with a
+/// Review translation: plugin-proxied LibreTranslate with a
 /// SQLite cache (schema v21). The endpoint is admin-configured — there is
 /// no hardcoded default. Paragraph-aligned chunking keeps blank-line
 /// structure; failures surface as null (clients keep the original text).

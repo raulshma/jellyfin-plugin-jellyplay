@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
 /// <summary>
-/// Spoiler Guard state (Wave 3.1): the caller's protections, pending Seerr
+/// Spoiler Guard state: the caller's protections, pending Seerr
 /// pre-arms, and category overrides. The response-shaping middleware reads
 /// the same store server-side; clients mirror it for surfaces the
 /// middleware cannot reach (Seerr cards, offline rows).

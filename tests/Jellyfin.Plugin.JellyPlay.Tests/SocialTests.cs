@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Jellyfin.Plugin.JellyPlay.Tests;
 
-/// <summary>Wave 3.4 Social: review validation/visibility/average, watched fold, feed filters, favorite de-dupe.</summary>
+/// <summary>Social: review validation/visibility/average, watched fold, feed filters, favorite de-dupe.</summary>
 public sealed class SocialTests : TempDatabaseFixture
 {
     private readonly FakeTimeProvider _clock = new();

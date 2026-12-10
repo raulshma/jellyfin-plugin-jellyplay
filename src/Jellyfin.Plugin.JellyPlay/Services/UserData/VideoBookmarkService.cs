@@ -7,7 +7,7 @@ using Jellyfin.Plugin.JellyPlay.Storage.Models;
 namespace Jellyfin.Plugin.JellyPlay.Services.UserData;
 
 /// <summary>
-/// Video bookmark domain (Wave 3.3): timestamped pins with provider
+/// Video bookmark domain: timestamped pins with provider
 /// fallback resolution, duplicate merge, batch offset, and orphan
 /// re-linking. Deliberately separate from the book-reader
 /// <see cref="BookmarkService"/> (different table, different semantics).

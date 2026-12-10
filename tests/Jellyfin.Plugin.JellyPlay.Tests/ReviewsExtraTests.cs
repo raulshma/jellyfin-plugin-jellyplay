@@ -16,7 +16,7 @@ using Xunit;
 
 namespace Jellyfin.Plugin.JellyPlay.Tests;
 
-/// <summary>Wave 4.3 AniList/translation: sanitize + parse folds, chunk planning, cache round-trip, v21 migration.</summary>
+/// <summary>AniList/translation: sanitize + parse folds, chunk planning, cache round-trip, v21 migration.</summary>
 public sealed class ReviewsExtraTests : TempDatabaseFixture
 {
     private readonly FakeTimeProvider _clock = new();

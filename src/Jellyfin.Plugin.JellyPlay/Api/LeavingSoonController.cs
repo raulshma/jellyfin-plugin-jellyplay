@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
 /// <summary>
-/// Leaving Soon (Wave 4.3): the dated-removal snapshot (soonest first,
+/// Leaving Soon: the dated-removal snapshot (soonest first,
 /// with the total reclaimable size) and keep/postpone/mark/request-removal
 /// actions against the governing provider.
 /// </summary>

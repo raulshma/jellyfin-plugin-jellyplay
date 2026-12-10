@@ -16,7 +16,7 @@ using Xunit;
 
 namespace Jellyfin.Plugin.JellyPlay.Tests;
 
-/// <summary>Wave 4.4 ops: branding CRUD + asset slots, cache epoch bump, usage counters/preview, session redaction fold, v23 migration.</summary>
+/// <summary>Ops: branding CRUD + asset slots, cache epoch bump, usage counters/preview, session redaction fold, v23 migration.</summary>
 public sealed class OpsTests : TempDatabaseFixture
 {
     private readonly FakeTimeProvider _clock = new();

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Hidden;
 
 /// <summary>
-/// CW-on-resume clear (Wave 3.2): starting playback of an item lifts its
+/// CW-on-resume clear: starting playback of an item lifts its
 /// continue-watching-scoped suppression (the user is watching again);
 /// global and Next Up suppressions survive. Fail-open.
 /// </summary>

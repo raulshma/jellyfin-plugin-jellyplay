@@ -7,7 +7,7 @@ using SkiaSharp;
 namespace Jellyfin.Plugin.JellyPlay.Services.Spoiler;
 
 /// <summary>
-/// Gaussian-blur artwork protection (Wave 3.1): decode → blur (radius
+/// Gaussian-blur artwork protection: decode → blur (radius
 /// clamped 5..100) → JPEG, memoized in a 64 MiB byte-budgeted cache keyed by
 /// (source hash, radius). Undecodable sources pass through untouched (the
 /// host's own image pipeline stays the authority on formats we cannot read),
@@ -107,7 +107,7 @@ public sealed class ImageBlurService
             }
 
             // Radius → sigma: Skia's filter takes a sigma; radius/2 reads as
-            // the JE-style blur strength across the supported band.
+            // the blur strength across the supported band.
             var sigma = radius / 2f;
             using var effect = SKImageFilter.CreateBlur(sigma, sigma, SKShaderTileMode.Clamp);
             using var paint = new SKPaint { ImageFilter = effect };

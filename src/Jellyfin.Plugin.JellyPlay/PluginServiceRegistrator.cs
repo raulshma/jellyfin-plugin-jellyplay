@@ -190,7 +190,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton(sp => Services.Seerr.SecretBox.LoadOrCreate(JellyPlayPlugin.Instance!.DataDirectory));
         serviceCollection.AddHostedService<SeerrProvisioningHostedService>();
 
-        // *arr bridge (Wave 2.3): encrypted server configs + path mappings,
+        // *arr bridge: encrypted server configs + path mappings,
         // the pooled-client transport seam, and the catch-all proxy.
         serviceCollection.AddSingleton<HttpClientArrSender>();
         serviceCollection.AddSingleton<ArrSender>(sp =>
@@ -226,18 +226,18 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<UserRatingsService>();
         serviceCollection.AddSingleton<VideoBookmarkService>();
 
-        // Household social (Wave 3.4): reviews + activity feed state, the
+        // Household social: reviews + activity feed state, the
         // playback-stop sighting, and the favorite-save sighting.
         serviceCollection.AddSingleton<SocialService>();
         serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStopEventArgs>, PlaybackStoppedActivityConsumer>();
         serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.UserDataSaveEventArgs>, UserDataSaveActivityConsumer>();
 
-        // Maintenance Mode (Wave 3.5): window service + 30s scheduler tick
+        // Maintenance Mode: window service + 30s scheduler tick
         // (startup crash recovery included) + the playback-start reminder.
         serviceCollection.AddSingleton<MaintenanceService>();
         serviceCollection.AddHostedService<MaintenanceScheduleService>();
 
-        // Seerr automations + arr progress/arrival (Wave 3.6): the automation
+        // Seerr automations + arr progress/arrival: the automation
         // service (playback hooks + daily tasks), the debounced scan trigger,
         // queue progress reads, and the 15s import-pickup poller.
         serviceCollection.AddSingleton<SeerrAutomationService>();
@@ -249,7 +249,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddHostedService(sp => sp.GetRequiredService<ArrArrivalService>());
         serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStartEventArgs>, MaintenancePlaybackStartedEvent>();
 
-        // Spoiler Guard (Wave 3.1): state service + blur cache, the S1E1
+        // Spoiler Guard: state service + blur cache, the S1E1
         // playback hook, and the startup-filter middleware wrapping the host
         // pipeline (skips /jellyplay/*; ADR-0001: MvcOptions never reaches
         // the host, the startup filter is the interception seam).
@@ -259,7 +259,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<Api.SpoilerGuardStartupFilter>();
         serviceCollection.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter>(sp => sp.GetRequiredService<Api.SpoilerGuardStartupFilter>());
 
-        // Hidden Content (Wave 3.2): store service, the CW-on-resume playback
+        // Hidden Content: store service, the CW-on-resume playback
         // hook, and the second startup-filter middleware (drops hidden items
         // from GET payloads outside /jellyplay/*).
         serviceCollection.AddSingleton<HiddenContentService>();
@@ -267,24 +267,24 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<Api.HiddenContentStartupFilter>();
         serviceCollection.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter>(sp => sp.GetRequiredService<Api.HiddenContentStartupFilter>());
 
-        // MDBList fetch/sync + tag syncs (Wave 4.2): quota-reserved cache
+        // MDBList fetch/sync + tag syncs: quota-reserved cache
         // warming, overwrite-guarded rating sync, *arr tag mirror, and
         // audio-language tag mirror (daily tasks discover themselves).
         serviceCollection.AddSingleton<Services.Ratings.MdblistSyncService>();
         serviceCollection.AddSingleton<Services.Arr.ArrTagsSyncService>();
         serviceCollection.AddSingleton<Services.Tags.AudioLanguageTagSyncService>();
 
-        // Catch Up (Wave 4.3): deck-action log service.
+        // Catch Up: deck-action log service.
         serviceCollection.AddSingleton<Services.CatchUp.CatchUpService>();
 
-        // AniList reviews + review translation (Wave 4.3).
+        // AniList reviews + review translation.
         serviceCollection.AddSingleton<Services.Reviews.AniListReviewsService>();
         serviceCollection.AddSingleton<Services.Reviews.TranslationService>();
 
-        // Leaving Soon (Wave 4.3): Maintainerr/Reclaimerr snapshot + actions.
+        // Leaving Soon: Maintainerr/Reclaimerr snapshot + actions.
         serviceCollection.AddSingleton<Services.LeavingSoon.LeavingSoonService>();
 
-        // Server ops (Wave 4.4): branding + asset middleware, cache epoch,
+        // Server ops: branding + asset middleware, cache epoch,
         // usage counters, live-sessions fold.
         serviceCollection.AddSingleton<Services.Ops.BrandingService>();
         serviceCollection.AddSingleton<Services.Ops.CacheInvalidationService>();
@@ -293,14 +293,14 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<Api.BrandingAssetStartupFilter>();
         serviceCollection.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter>(sp => sp.GetRequiredService<Api.BrandingAssetStartupFilter>());
 
-        // Wikidata awards + chart ribbons (Wave 4.3).
+        // Wikidata awards + chart ribbons.
         serviceCollection.AddSingleton<Services.Ratings.WikidataAwardsService>();
         serviceCollection.AddSingleton<Services.Ratings.AwardRibbonsService>();
 
-        // DoesTheDogDie (Wave 4.3): cached warnings + catalog proxy.
+        // DoesTheDogDie: cached warnings + catalog proxy.
         serviceCollection.AddSingleton<Services.Dtdd.DtddService>();
 
-        // Extended media tags (Wave 4.1): cache computation service + the
+        // Extended media tags: cache computation service + the
         // library-change monitor keeping entries fresh between daily rebuilds.
         serviceCollection.AddSingleton<Services.Tags.TagCacheService>();
         serviceCollection.AddHostedService<Services.Tags.TagCacheMonitor>();

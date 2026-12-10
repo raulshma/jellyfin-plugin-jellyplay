@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
 /// <summary>
-/// Seerr automations admin surface (Wave 3.6): permission audit plus the
+/// Seerr automations admin surface: permission audit plus the
 /// on-demand user-import and watchlist-sync runs (the scheduled tasks run
 /// the same cores daily).
 /// </summary>

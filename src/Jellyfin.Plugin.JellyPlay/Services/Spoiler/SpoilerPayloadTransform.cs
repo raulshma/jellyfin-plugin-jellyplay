@@ -7,7 +7,7 @@ using Newtonsoft.Json.Linq;
 namespace Jellyfin.Plugin.JellyPlay.Services.Spoiler;
 
 /// <summary>
-/// The pure JSON half of Spoiler Guard (Wave 3.1): walks a Jellyfin item
+/// The pure JSON half of Spoiler Guard: walks a Jellyfin item
 /// payload and strips spoiler-bearing fields from protected, unplayed items
 /// — episode/season titles become positional placeholders, descriptions
 /// become "Spoiler Guard activated", ratings/dates/cast clear, chapter

@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Tasks;
 
 /// <summary>
-/// "Apply to existing titles" sweep (Wave 3.1): promotes every pending
+/// "Apply to existing titles" sweep: promotes every pending
 /// Seerr pre-arm whose item has arrived, and — when library-add
 /// auto-protect is configured — protects matching existing titles for
 /// every user. Runs daily and on demand from the dashboard; idempotent

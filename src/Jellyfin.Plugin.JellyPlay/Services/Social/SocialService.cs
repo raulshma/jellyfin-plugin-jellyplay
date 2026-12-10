@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Social;
 
 /// <summary>
-/// Household social domain (Wave 3.4): shared user reviews (1.0–5.0 by 0.5,
+/// Household social domain: shared user reviews (1.0–5.0 by 0.5,
 /// ≤2,000 chars, optional ×2 Jellyfin rating mirror) and the activity feed
 /// (watched ≥5%, favorited, reviewed sightings), with author-visibility
 /// folds (disabled/deleted authors, own-only feed for non-admins).

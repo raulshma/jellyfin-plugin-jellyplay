@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Seerr;
 
 /// <summary>
-/// Auto-season hook (Wave 3.6): an episode playback stop near the finale
+/// Auto-season hook: an episode playback stop near the finale
 /// may request the next season for the viewer. Fail-open (fire-and-forget
 /// into the automation service's own guards).
 /// </summary>
@@ -48,7 +48,7 @@ public sealed class AutoSeasonPlaybackStoppedEvent : IEventConsumer<PlaybackStop
 }
 
 /// <summary>
-/// Auto-movie hook (Wave 3.6): a movie playback progress past the
+/// Auto-movie hook: a movie playback progress past the
 /// configured minutes may request the next collection entry. The progress
 /// args carry position ticks + the item runtime, so watched minutes fold
 /// locally before the (async) automation check runs.

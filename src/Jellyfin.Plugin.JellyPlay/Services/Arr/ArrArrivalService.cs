@@ -15,7 +15,7 @@ using Newtonsoft.Json.Linq;
 namespace Jellyfin.Plugin.JellyPlay.Services.Arr;
 
 /// <summary>
-/// Import pickup (Wave 3.6): polls *arr history for fresh
+/// Import pickup: polls *arr history for fresh
 /// downloadFolderImported events, resolves each to its Jellyfin successor
 /// by provider id, triggers a library refresh, and broadcasts
 /// `arr-arrival` so clients refresh/redirect open detail screens in place

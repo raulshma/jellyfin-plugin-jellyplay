@@ -16,8 +16,8 @@ using Newtonsoft.Json.Linq;
 namespace Jellyfin.Plugin.JellyPlay.Services.Arr;
 
 /// <summary>
-/// *arr tag sync (Wave 4.2): mirrors Sonarr/Radarr tag labels into Jellyfin
-/// item tags as `{prefix}{label}` (default `JE Arr Tag: `), matched by
+/// *arr tag sync: mirrors Sonarr/Radarr tag labels into Jellyfin
+/// item tags as `{prefix}{label}` (prefix configurable), matched by
 /// tvdb (series) / tmdb (movie) provider id. Previously synced tags are
 /// cleaned up when they disappear upstream (configurable). Items render
 /// the synced tags as clickable tag chips on detail screens.

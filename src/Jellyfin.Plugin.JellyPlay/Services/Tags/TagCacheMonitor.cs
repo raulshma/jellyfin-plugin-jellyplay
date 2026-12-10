@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Tags;
 
 /// <summary>
-/// Keeps the tag cache fresh between daily rebuilds (Wave 4.1): library
+/// Keeps the tag cache fresh between daily rebuilds: library
 /// ItemAdded/ItemUpdated events coalesce (5s debounce) into single-item
 /// rebuilds; ItemRemoved drops the entry. Fail-open throughout.
 /// </summary>

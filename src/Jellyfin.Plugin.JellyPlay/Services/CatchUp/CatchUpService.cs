@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.CatchUp;
 
 /// <summary>
-/// Catch Up triage log (Wave 4.3): records deck actions (watched /
+/// Catch Up triage log: records deck actions (watched /
 /// dismissed / watchlisted) per user, serves the caller's dismissed-id set
 /// to the deck sampler, and backs the Admin Feed + Summary. Undos delete
 /// the caller's newest row so summaries always reflect net actions.

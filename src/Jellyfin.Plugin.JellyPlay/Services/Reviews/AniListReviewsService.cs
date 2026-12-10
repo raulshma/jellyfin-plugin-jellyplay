@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.JellyPlay.Services.Reviews;
 
 /// <summary>
-/// AniList reviews (Wave 4.3): top-10 helpful reviews for an anime via the
+/// AniList reviews: top-10 helpful reviews for an anime via the
 /// public GraphQL endpoint, sanitized server-side (HTML/markdown stripped,
 /// spoiler blocks masked) and cached in memory (7d found / 1d miss).
 /// </summary>

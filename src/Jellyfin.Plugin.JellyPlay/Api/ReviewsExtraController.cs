@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
 /// <summary>
-/// AniList reviews + review translation (Wave 4.3): sanitized AniList
+/// AniList reviews + review translation: sanitized AniList
 /// review payloads and LibreTranslate-backed English→target translation
 /// (SQLite-cached, admin-configured endpoint).
 /// </summary>

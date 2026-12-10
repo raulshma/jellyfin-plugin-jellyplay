@@ -20,7 +20,7 @@ public static class CacheKeys
     /// <summary>MDBList aggregated ratings for one IMDb id (was "mdblist:{imdbId}").</summary>
     public static string MdbFind(string imdbId) => $"mdblist:{imdbId}";
 
-    /// <summary>MDBList award-list ranks snapshot (Wave 4.3 ribbons).</summary>
+    /// <summary>MDBList award-list ranks snapshot (ribbons).</summary>
     public static string MdbAwardList(string listId) => $"mdblist-awards:{listId}";
 
     /// <summary>TMDB one season's episode ratings (was "tmdb:season:{id}:{season}").</summary>

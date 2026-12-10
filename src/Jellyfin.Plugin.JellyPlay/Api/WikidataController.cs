@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
 /// <summary>
-/// Wikidata detailed awards + chart ribbons (Wave 4.3): cached SPARQL
+/// Wikidata detailed awards + chart ribbons: cached SPARQL
 /// award claims for titles/persons and the RT Certified Fresh /
 /// Letterboxd Top 250 ribbons.
 /// </summary>

@@ -239,7 +239,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
         (10, "arr_bridge",
             connection => connection.RunQueries(
             [
-                // Encrypted *arr/Shoko server configs (Wave 2.3): ApiKeyEnc is a
+                // Encrypted *arr/Shoko server configs: ApiKeyEnc is a
                 // SecretBox AES-GCM payload (plaintext only when the key box is
                 // inert at save time — read-through mirrors the Seerr sessions).
                 // No FK on ServerId below: pooled connections do not enable
@@ -266,7 +266,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
         (11, "spoiler_guard",
             connection => connection.RunQueries(
             [
-                // Spoiler Guard (Wave 3.1): per-user protections (series/movie/
+                // Spoiler Guard: per-user protections (series/movie/
                 // collection), pending Seerr pre-arms capped at 500/user, and
                 // per-user category overrides. No FKs (pooled connections do
                 // not enable foreign_keys reliably per the v10 note).
@@ -301,7 +301,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
         (12, "hidden_content",
             connection => connection.RunQueries(
             [
-                // Full Hidden Content (Wave 3.2): per-user global/scoped
+                // Full Hidden Content: per-user global/scoped
                 // suppressions across surfaces, cast included. SeriesId
                 // carries the parent-series inheritance key for children.
                 $@"create table if not exists {HiddenContentTable} (
@@ -318,7 +318,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
         (13, "video_bookmarks",
             connection => connection.RunQueries(
             [
-                // Video playback bookmarks (Wave 3.3): timestamped pins with
+                // Video playback bookmarks: timestamped pins with
                 // provider fallback coordinates. Deliberately separate from
                 // the book-reader `bookmarks` table (v1 baseline).
                 $@"create table if not exists {VideoBookmarksTable} (
@@ -340,7 +340,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
         (14, "social_reviews_activity",
             connection => connection.RunQueries(
             [
-                // Household reviews + activity feed (Wave 3.4): one review
+                // Household reviews + activity feed: one review
                 // per (user, item); the feed is an append-only sighting log
                 // pruned to the newest rows by the service.
                 $@"create table if not exists {UserReviewsTable} (
@@ -367,7 +367,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
         (15, "maintenance_mode",
             connection => connection.RunQueries(
             [
-                // Maintenance Mode (Wave 3.5): the single window row plus the
+                // Maintenance Mode: the single window row plus the
                 // crash-safe lock journal (pre-lock policy facts per user).
                 $@"create table if not exists {MaintenanceStateTable} (
                     Id INTEGER PRIMARY KEY CHECK (Id = 1),
@@ -389,7 +389,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
         (16, "watchlist_retention",
             connection => connection.RunQueries(
             [
-                // Bidirectional watchlist sync retention (Wave 3.6): one row
+                // Bidirectional watchlist sync retention: one row
                 // per (user, item-key, source) proving a sync happened, so a
                 // policy removal does not flap back as a re-add.
                 $@"create table if not exists {WatchlistRetentionTable} (
@@ -403,7 +403,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
         (17, "tag_cache",
             connection => connection.RunQueries(
             [
-                // Extended media tags (Wave 4.1): one precomputed payload per
+                // Extended media tags: one precomputed payload per
                 // library item (all ten tag groups), served incrementally by
                 // Revision cursor; admin per-item look overrides (cap 500,
                 // enforced by the service); and the Matroska language cache
@@ -437,7 +437,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
         (18, "catchup_log",
             connection => connection.RunQueries(
             [
-                // Catch Up triage log (Wave 4.3): append-only deck actions
+                // Catch Up triage log: append-only deck actions
                 // (watched|dismissed|watchlisted); undos delete the caller's
                 // latest row, retention prunes to the newest rows.
                 $@"create table if not exists {CatchUpLogTable} (
@@ -453,7 +453,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
         (19, "dtdd_cache",
             connection => connection.RunQueries(
             [
-                // DoesTheDogDie (Wave 4.3): per-title warning cache (30d hit /
+                // DoesTheDogDie: per-title warning cache (30d hit /
                 // 14d miss / 1h unconfirmed-retry TTLs enforced by the service)
                 // plus the singleton topic catalog (30d).
                 $@"create table if not exists {DtddCacheTable} (
@@ -474,7 +474,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
         (20, "wikidata_awards_cache",
             connection => connection.RunQueries(
             [
-                // Wikidata detailed awards (Wave 4.3): SPARQL results cached
+                // Wikidata detailed awards: SPARQL results cached
                 // per title/person key (movie:{tmdb} | tv:{tmdb} |
                 // person:{tmdb}); Found=0 rows are confirmed misses.
                 $@"create table if not exists {WikidataAwardsCacheTable} (
@@ -486,7 +486,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
         (21, "translation_cache",
             connection => connection.RunQueries(
             [
-                // Review translation cache (Wave 4.3): SHA-256 of
+                // Review translation cache: SHA-256 of
                 // target+"\n"+source-text → translated text; the weekly
                 // clear task prunes aged rows.
                 $@"create table if not exists {TranslationCacheTable} (
@@ -498,7 +498,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
         (22, "leaving_soon_entries",
             connection => connection.RunQueries(
             [
-                // Leaving Soon snapshot (Wave 4.3): dated removals from
+                // Leaving Soon snapshot: dated removals from
                 // Maintainerr/Reclaimerr refreshed by the daily sweep;
                 // ProviderKey prefixes the governing collection/candidate.
                 $@"create table if not exists {LeavingSoonEntriesTable} (
@@ -518,7 +518,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
         (23, "ops_state",
             connection => connection.RunQueries(
             [
-                // Server ops (Wave 4.4): branding singleton, cache
+                // Server ops: branding singleton, cache
                 // invalidation epoch singleton, and daily usage counters.
                 $@"create table if not exists {BrandingStateTable} (
                     Id INTEGER PRIMARY KEY CHECK (Id = 1),
