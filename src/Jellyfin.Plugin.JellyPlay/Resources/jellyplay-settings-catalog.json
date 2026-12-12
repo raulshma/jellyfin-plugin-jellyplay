@@ -1377,6 +1377,25 @@
         },
         {
             "ns": "prefs",
+            "key": "home_hero_height",
+            "label": "Home Hero Height",
+            "description": "Compact, standard or large home hero banner",
+            "group": "Home & discovery",
+            "valueType": "enum",
+            "defaultValue": "COMPACT",
+            "options": [
+                "COMPACT",
+                "STANDARD",
+                "LARGE"
+            ],
+            "optionLabels": [
+                "Compact",
+                "Standard",
+                "Large"
+            ]
+        },
+        {
+            "ns": "prefs",
             "key": "home_hero_slideshow_interval_sec",
             "label": "Hero Slideshow Interval",
             "description": "Seconds each slideshow hero stays on screen",
