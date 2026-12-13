@@ -957,12 +957,14 @@
             "options": [
                 "VARIANT_DEFAULT",
                 "INSTANT",
-                "STANDARD"
+                "STANDARD",
+                "EXPRESSIVE"
             ],
             "optionLabels": [
                 "Variant Default",
                 "Instant",
-                "Standard"
+                "Standard",
+                "Expressive"
             ]
         },
         {
