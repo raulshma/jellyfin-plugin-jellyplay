@@ -317,7 +317,7 @@
             "ns": "prefs",
             "key": "theme_variant",
             "label": "Theme Style",
-            "description": "Pick a themed look: Standard, Synthwave, Soothing, Monochrome, Vivid, Aurora, Sakura, or Vector Pop",
+            "description": "Pick a themed look: Standard, Synthwave, Soothing, Monochrome, Vivid, Aurora, Sakura, Vector Pop, Expressive, or Minimal",
             "group": "Appearance",
             "valueType": "string",
             "defaultValue": "standard"
@@ -816,6 +816,212 @@
             "optionLabels": [
                 "Platform",
                 "None"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_corner_radius",
+            "label": "Corner radius",
+            "description": "Square to roomy corners over the variant",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "SQUARE",
+                "TIGHT",
+                "BALANCED",
+                "STANDARD",
+                "ROOMY"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Square",
+                "Tight",
+                "Balanced",
+                "Standard",
+                "Roomy"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_border_style",
+            "label": "Borders",
+            "description": "Card and panel outline strength",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "NONE",
+                "SOFT",
+                "HAIRLINE",
+                "STRONG"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "None",
+                "Soft",
+                "Hairline",
+                "Strong"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_panel_style",
+            "label": "Panel style",
+            "description": "Flat hairline panels or legacy chrome",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "FLAT",
+                "LEGACY_CHROME"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Flat",
+                "Legacy Chrome"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_spacing_scale",
+            "label": "Spacing",
+            "description": "Scale every padding and rhythm token",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "COMPACT",
+                "DEFAULT",
+                "ROOMY"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Compact",
+                "Default",
+                "Roomy"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_elevation",
+            "label": "Elevation",
+            "description": "Shadow and tonal depth of cards and chrome",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "FLAT",
+                "SOFT",
+                "RAISED"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Flat",
+                "Soft",
+                "Raised"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_chip_selection",
+            "label": "Chip selection",
+            "description": "Accent fill or quiet surface step",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "ACCENT",
+                "SURFACE_STEP"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Accent",
+                "Surface Step"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_motion_style",
+            "label": "Motion",
+            "description": "Instant panels or standard transitions",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "INSTANT",
+                "STANDARD"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Instant",
+                "Standard"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_mono_values",
+            "label": "Number font",
+            "description": "Monospace for values and timestamps",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "ON",
+                "OFF"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "On",
+                "Off"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_title_weight",
+            "label": "Title weight",
+            "description": "Screen and section heading weight",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "MEDIUM",
+                "BOLD"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Medium",
+                "Bold"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_primary_fill",
+            "label": "Play button fill",
+            "description": "Accent, neutral, or flat panel",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "ACCENT",
+                "NEUTRAL",
+                "FLAT_PANEL"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Accent",
+                "Neutral",
+                "Flat Panel"
             ]
         },
         {
