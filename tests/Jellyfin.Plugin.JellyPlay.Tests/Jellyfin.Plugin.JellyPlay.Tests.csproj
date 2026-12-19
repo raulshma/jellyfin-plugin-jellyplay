@@ -20,6 +20,9 @@
          load); the tests run OUTSIDE the host, so they need real copies. -->
     <PackageReference Include="Jellyfin.Controller" Version="10.11.*" />
     <PackageReference Include="Jellyfin.Model" Version="10.11.*" />
+    <!-- Real SkiaSharp runtime for the Spoiler Guard blur tests (the plugin project is compile-only). -->
+    <PackageReference Include="SkiaSharp" Version="3.119.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.0" />
   </ItemGroup>
 
   <ItemGroup>

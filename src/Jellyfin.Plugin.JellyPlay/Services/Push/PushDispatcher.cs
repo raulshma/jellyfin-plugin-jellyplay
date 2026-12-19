@@ -215,7 +215,7 @@ public sealed class PushDispatcher
     /// with no retry storm — the token is cached ~55 min inside the provider),
     /// then sends to all devices with bounded parallelism
     /// (<see cref="MaxConcurrentSends"/> in flight) so a 100-device broadcast is
-    /// ten 10s waves, not a thousand seconds of serial waiting. Per-device
+    /// ten 10s batches, not a thousand seconds of serial waiting. Per-device
     /// exception isolation lives in <see cref="DispatchOneAsync"/>.
     /// </summary>
     private async Task SendToManyAsync(IReadOnlyList<DeviceRow> devices, PushMessage message, string logContext)

@@ -18,6 +18,10 @@ public static class MdbListUrls
     /// <summary>Items of one official MDBList list.</summary>
     public static string ListItems(string listSlug, string apiKey) => $"{BaseUrl}/lists/{listSlug}/items?apikey={apiKey}";
 
+    /// <summary>Ranked items of one MDBList list (award charts: top 250 by rank).</summary>
+    public static string ListItemsRanked(string listSlug, string apiKey)
+        => $"{BaseUrl}/lists/{listSlug}/items?apikey={apiKey}&limit=250&sort=rank&order=asc";
+
     /// <summary>Key-holder account probe (key validity check).</summary>
     public static string User(string apiKey) => $"{BaseUrl}/user?apikey={apiKey}";
 }

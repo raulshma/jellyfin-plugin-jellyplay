@@ -80,7 +80,7 @@ internal sealed class PushRecording
 // Schema v4: devices gain PushKind / PushEndpoint / CreatedAt
 // ---------------------------------------------------------------------------
 
-/// <summary>Push wave: the v3 → v4 migration adds push columns without touching stored data, idempotently.</summary>
+/// <summary>Push migration: the v3 → v4 migration adds push columns without touching stored data, idempotently.</summary>
 public sealed class PushMigrationTests : TempDirFixture
 {
 

@@ -28,7 +28,7 @@ rm -rf "$STAGE"
 mkdir -p "$STAGE"
 
 # Host-provided assemblies must NOT ship in the zip.
-EXCLUDE='(Jellyfin.Controller|Jellyfin.Model|MediaBrowser\.(Common|Controller|Model)|Jellyfin\.Data|Jellyfin\.Database|Microsoft\.Data\.Sqlite|SQLitePCLRaw|Newtonsoft\.Json|System\..*|Microsoft\..*|netstandard|StdSdk|YamlDotNet)'
+EXCLUDE='(Jellyfin.Controller|Jellyfin.Model|MediaBrowser\.(Common|Controller|Model)|Jellyfin\.Data|Jellyfin\.Database|Microsoft\.Data\.Sqlite|SQLitePCLRaw|Newtonsoft\.Json|SkiaSharp|System\..*|Microsoft\..*|netstandard|StdSdk|YamlDotNet)'
 while IFS= read -r file; do
   base=$(basename "$file")
   if echo "$base" | grep -qvE "$EXCLUDE"; then

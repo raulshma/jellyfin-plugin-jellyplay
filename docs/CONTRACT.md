@@ -27,8 +27,10 @@ two.
 Feature keys: `settings-sync`, `device-profiles`, `admin-defaults`, `config-backup`,
 `events`, `messages`, `seerr-bridge`, `newsletter`, `ratings`, `omdb-awards`, `custom-rows`,
 `seasonal-rows`, `hero`, `anime-markers`, `recommendations`, `user-ratings`, `bookmarks`,
-`transcodes`, `push`, `analytics`.
-Keys are removed (not emptied) when the module is unconfigured (e.g. no Seerr URL/key).
+`transcodes`, `push`, `analytics`, `arr-bridge`, `shoko`, `spoiler-guard`, `hidden-content`, `video-bookmarks`, `user-reviews`, `activity-feed`, `maintenance-mode`, `seerr-automations`, `tag-cache`, `catch-up`, `dtdd`, `wikidata-awards`, `anilist-reviews`, `translation`, `leaving-soon`, `branding`, `usage-stats`.
+Keys are removed (not emptied) when the module is unconfigured (e.g. no Seerr URL/key);
+`arr-bridge`/`shoko` are database-backed — they appear only once an enabled instance of
+the kind exists in the plugin's server store.
 
 ## Settings sync (`settings-sync`, `device-profiles`)
 
@@ -473,6 +475,312 @@ is skipped with a warning (no blind localhost attempts). The Seerr API key
 never leaves the server. Client direct-connection mode remains
 the fallback when the capability is absent.
 
+## *arr bridge & Shoko (`arr-bridge`, `shoko`)
+
+Encrypted Sonarr/Radarr/Bazarr/Shoko server configs + per-instance path mappings
+live in the plugin database (schema v10); API keys are SecretBox-encrypted at
+rest and decrypted only inside the proxy. Clients prefer the bridge when the
+capability is present and fall back to their direct connections when it is not.
+
+```
+GET    jellyplay/arr/servers                          → { servers: [{ id, kind, name, baseUrl, enabled, hasApiKey }] } — key-free, any authenticated client
+POST   jellyplay/arr/servers            [admin]       body { id?, kind: sonarr|radarr|bazarr|shoko, name, baseUrl, apiKey?, enabled? } → { id } | 400 {error} — blank apiKey on update keeps the stored key
+DELETE jellyplay/arr/servers/{id}       [admin]       → 204/404 (deletes the server's path mappings too)
+GET    jellyplay/arr/servers/{id}/status [admin]      → { id, reachable, statusCode? } — one probe GET against the instance's status route; any HTTP response counts reachable
+GET    jellyplay/arr/pathMappings?serverId=           → { mappings: [{ id, serverId, jellyfinPath, arrPath }] }
+POST   jellyplay/arr/pathMappings       [admin]       body { id?, serverId, jellyfinPath, arrPath } → { id } | 400 {error}
+DELETE jellyplay/arr/pathMappings/{id}  [admin]       → 204/404
+ANY    jellyplay/arr/{}/{**path}                      → proxy to {server}/api/v3/{path} (sonarr/radarr, X-Api-Key) or {server}/api/{path} (bazarr, X-Api-Key); 503 {error: "arr-not-configured"} for unknown/disabled ids
+ANY    jellyplay/shoko/{}/{**path}                    → proxy to {server}/api/v3/{path} (apikey header); 503 {error: "arr-not-configured"} for unknown/disabled/non-shoko ids
+```
+
+## Spoiler Guard (`spoiler-guard`)
+
+Per-user protections for unwatched Series/Movies/Collections live in the plugin
+database (schema v11: `spoiler_guard`, `spoiler_guard_pending`,
+`spoiler_guard_overrides`). While the module is enabled, a startup-filter
+middleware shapes GET payloads outside `jellyplay/` for the calling user:
+protected unplayed items lose spoiler fields (episode/season titles become
+positional placeholders, overviews read "Spoiler Guard activated", ratings,
+air dates, cast and taglines clear, chapter names stay hidden until playback
+position passes them, stream titles degrade to the stream type) and artwork
+is blurred (radius 5–100) or stock-substituted per config. Clients enforce
+the same policy locally for surfaces the middleware cannot reach (Seerr
+cards, offline rows) and degrade to no-op when the key is absent.
+
+Pending pre-arms are Seerr-side intents keyed by provider id
+(`tmdb:{id}`/`tvdb:{id}`), capped at 500/user (oldest evicted), auto-promoting
+when the item arrives (library-add hook + the daily "spoiler guard apply"
+task). Auto-enable triggers (admin config): S1E1 playback start with zero
+played episodes, library adds (per-kind/library scope), and the apply task's
+existing-titles sweep. Category overrides reveal individual field families
+per user; `advancedNextEpisode` reveals just the next unwatched episode.
+
+```
+GET    jellyplay/spoiler/guard                  → { guard: [{ itemId, kind: series|movie|collection, tmdbId?, tvdbId?, enabled, createdAt, updatedAt }] } — caller's rows, enabled and disabled
+POST   jellyplay/spoiler/guard                  body { itemId, kind, tmdbId?, tvdbId?, enabled? } → { entry } | 400 {error: "invalid-protection"} — upsert; consumes matching pending pre-arms
+DELETE jellyplay/spoiler/guard/{itemId}         → 204/404
+GET    jellyplay/spoiler/pending                → { pending: [{ providerKey, mediaType, title?, createdAt }] } — oldest first
+POST   jellyplay/spoiler/pending                body { mediaType, tmdbId?, tvdbId?, title? } → { pending } | 400 {error: "missing-provider-id"} — 500/user cap, oldest evicted
+DELETE jellyplay/spoiler/pending/{providerKey}  → 204/404 — providerKey is "tmdb:{id}" or "tvdb:{id}"
+GET    jellyplay/spoiler/overrides              → { overrides: [{ category, reveal, updatedAt }], advancedMode }
+POST   jellyplay/spoiler/overrides              body { category, reveal } → { overrides, advancedMode } | 400 {error: "unknown-category"} — categories: descriptions, episodeTitles, seasonTitles, chapterTitles, cast, ratings, airDates, tags, reviews, seekPreviews, seasonPosters, advancedNextEpisode
+```
+
+## Hidden Content (`hidden-content`)
+
+Per-user suppressions live in the plugin database (schema v12:
+`hidden_content`). Target types: `movie|series|season|episode|person|
+collection|library|playlist|item` (`item` = migrated ids whose type was
+never recorded). Scopes: `global` (every surface), `continuewatching`,
+`nextup`, `home`. While enabled, a startup-filter middleware shapes GET
+JSON outside `jellyplay/` for the calling user: hidden items drop from
+item arrays (root arrays and `Items` query results, `TotalRecordCount`
+decremented) and hidden people drop from cast lists. Surface scope folds
+from the path — Resume → `continuewatching`, NextUp → `nextup`,
+Upcoming/Latest/Suggestions → `home`, everything else `global` (Library,
+SearchHints included). Starting playback of an item clears its
+`continuewatching` row only. Clients mirror the list locally for offline
+surfaces and degrade to no-op when the key is absent.
+
+```
+GET    jellyplay/hidden?scope=                       → { hidden: [{ itemId, targetType, scope, seriesId?, createdAt }] } — caller's rows
+POST   jellyplay/hidden                              body { itemId, targetType, scope?, seriesId? } → { entry } | 400 {error: "invalid-hidden-entry"} — scope defaults to global
+DELETE jellyplay/hidden/{itemId}?scope=              → 204/404 — absent scope lifts every scope for the item
+POST   jellyplay/hidden/clear                        body { scope? } → { cleared } — absent scope clears everything
+GET    jellyplay/hidden/admin/{userId}?scope= [admin] → { hidden: [...] } — another account's rows
+POST   jellyplay/hidden/admin/{userId}      [admin]  body { itemId, targetType, scope?, seriesId? } → { entry } | 400 — hide for another account
+DELETE jellyplay/hidden/admin/{userId}/{itemId}?scope= [admin] → 204/404
+POST   jellyplay/hidden/admin/{userId}/clear [admin] body { scope? } → { cleared }
+```
+
+## Video Bookmarks (`video-bookmarks`)
+
+Timestamped playback pins per item live in the plugin database (schema v13:
+`video_bookmarks`), deliberately separate from the book-reader `bookmarks`
+store. Each row carries provider ids + season/episode coordinates so a pin
+survives a library replacement: reads for an item resolve exact item-id
+matches (`matchKind: "exact"`) plus provider fallbacks (`"provider"`,
+narrowed by season/episode when both sides carry them) — clients color the
+two pin kinds differently. Labels cap at 100 chars. Merge-duplicates keeps
+the earliest-created row; batch offset shifts selected pins (or every pin
+of one item) by a tick delta for re-encoded files; relink re-points an
+orphaned pin at its replacement item. Clients mirror locally for offline
+playback and degrade to no-op when the key is absent.
+
+```
+GET    jellyplay/video-bookmarks?itemId=&tmdbId=&tvdbId=&season=&episode= → { bookmarks: [{ id, itemId, timestampTicks, label, tmdbId?, tvdbId?, seasonNumber?, episodeNumber?, matchKind, createdAt, updatedAt }] } — with itemId: exact + provider-fallback resolved; without: every bookmark the caller owns
+POST   jellyplay/video-bookmarks                  body { id?, itemId, timestampTicks, label, tmdbId?, tvdbId?, seasonNumber?, episodeNumber? } → { entry } | 400 {error: "invalid-video-bookmark"}
+DELETE jellyplay/video-bookmarks/{id}             → 204/404
+POST   jellyplay/video-bookmarks/merge            body { ids: [...] } → { entry } | 404 — earliest-created survives
+POST   jellyplay/video-bookmarks/offset           body { ids?, itemId?, deltaTicks } → { bookmarks: [...] } — ids empty + itemId set shifts that item's pins
+POST   jellyplay/video-bookmarks/{id}/relink      body { itemId, tmdbId?, tvdbId? } → { entry } | 400/404
+```
+
+## Household Reviews & Activity Feed (`user-reviews`, `activity-feed`)
+
+Shared reviews and a household sighting log live in the plugin database
+(schema v14: `user_reviews`, `activity_feed`). One review per (user, item):
+rating 1.0–5.0 in 0.5 steps and/or body ≤ 2,000 chars; reviews from
+disabled/deleted authors hide from other viewers when configured, and the
+optional ×2 mirror writes the author's Jellyfin rating (0–10). The feed
+records watched sightings (playback stop at ≥5% runtime), favorites
+(user-data saves carrying IsFavorite, de-duped hourly), and review writes;
+non-admin viewers see only their own rows when `ActivityFeedOwnOnlyForNonAdmins`
+is on. Rows prune to the newest 5,000.
+
+```
+GET    jellyplay/reviews?itemId=              → { reviews: [{ id, userId, userName, itemId, rating?, body, createdAt, updatedAt }], householdAverage? } — householdAverage is the visible mean ×2 (/10), null when unrated
+POST   jellyplay/reviews                      body { itemId, rating?, body? } → { entry } | 400 {error: "invalid-review"}
+DELETE jellyplay/reviews/{id}                 → 204/404 — the author's own review
+DELETE jellyplay/reviews/admin/{id} [admin]   → 204/404 — any author's review
+GET    jellyplay/activity?limit=&since=       → { activity: [{ id, userId, userName, itemId, itemName, kind: watched|favorited|reviewed, detail?, ts }] } — viewer-filtered, newest first, limit capped at 200
+```
+
+## Maintenance Mode (`maintenance-mode`)
+
+Manual and daily-scheduled maintenance windows live in the plugin database
+(schema v15: `maintenance_state` + the crash-safe `maintenance_lock_journal`).
+While a window is active, targeted non-admin accounts lock per `lockMode`
+(`accounts` = IsDisabled, `remote` = EnableRemoteAccess off, `both`) —
+admins never lock. Each target's pre-lock policy facts journal BEFORE its
+lock lands; unlocking (window end, clear, or startup recovery after a
+crash) restores exactly those facts and consumes the rows. A 30s scheduler
+tick opens/closes windows on time (daily windows are local wall-clock
+minute ranges and may cross midnight); transitions broadcast
+`maintenance` on the events stream, and non-admin playback starts during a
+window get a `maintenance-reminder` at most once per 15 minutes. Message
+templates render `{countdown}` (human remaining span) and `{ends_at}`
+(local timestamp).
+
+```
+GET    jellyplay/maintenance/public                → { active, message, endsAt?, mode } — anonymous (login screen)
+GET    jellyplay/maintenance                       → { state: { active, mode, message, endsAt?, dailyStartMinute?, dailyEndMinute?, lockMode?, lockedCount } }
+POST   jellyplay/maintenance            [admin]    body { enabled, mode: manual|daily, message?, endsAt?, dailyStartMinute?, dailyEndMinute?, lockMode?: accounts|remote|both, userIds? } → { state } | 400 {error: "invalid-maintenance-window"} — empty userIds = all non-admins
+POST   jellyplay/maintenance/clear      [admin]    → { state } — disables the window and restores every journaled account
+```
+
+## Seerr Automations, Arr Progress & Import Pickup (`seerr-automations`, `arr-bridge`)
+
+Server-side automations (off by default) ride the configured Seerr session
+per user: auto season requests near a finale, auto next-collection-movie
+requests after a watched threshold, auto removal of fully-watched
+requests, bidirectional watchlist sync (retention table, schema v16;
+removal policies jellyfin/seerr/both/never), debounced recently-added
+scans on library adds, and Jellyfin→Seerr user import with a permission
+audit. Queue progress is read live from the bridged Sonarr/Radarr queues
+(10s memo) keyed by provider id, and a 15s poller turns fresh
+downloadFolderImported history into library validation + `arr-arrival`
+SSE broadcasts (`{key, kind, jellyfinItemId, ts}`) naming the Jellyfin
+successor so clients refresh/redirect in place.
+
+```
+GET    jellyplay/arr/progress?keys=tmdb:1,tvdb:2   → { progress: [{ key, fraction, state, kind }] } — only keys currently downloading/importing appear
+GET    jellyplay/seerrautomation/audit    [admin]  → { audit: [{ jellyfinUserId, jellyfinUsername, jellyfinIsAdmin, hasSeerrAccount, seerrUsername?, seerrPermissions?, mismatch }] }
+POST   jellyplay/seerrautomation/import-users [admin] → { created } — creates Seerr accounts for Jellyfin users missing one (blocked ids skipped)
+POST   jellyplay/seerrautomation/sync-watchlist [admin] → { added, removed } — runs one sync pass for every Jellyfin user
+```
+
+## Extended Media Tags (`tag-cache`)
+
+One precomputed payload per library item (schema v17: `tag_cache`,
+`tag_look_overrides`, `matroska_language_cache`) covering all ten tag
+groups: quality (resolution/source/edition/codecs/HDR/audio TRaSH rank/
+runtime/aspect/fps/bitrate incl. the series aggregation policy),
+genre, language (audio/subtitle/SDH + partial-series coverage), age
+rating, named ratings (community/critic/MDBList native scales), awards,
+status (priority tiers with raw dates), logos (studios), custom rules
+(≤20, genre/tag/library matchers) and people tags on Person items.
+Series/season quality aggregates episodes per `MediaTags.SeriesAggregation`
+(representative|latest|best|shared|mixed). The feed is incremental:
+`since` is the revision cursor (unix-ms build stamp), a
+`filterRevision` mismatch (aggregation/min-resolution/rules changed)
+forces a full snapshot, `knownStrip` carries the client's spoiler-strip
+digest (`stripDigest` in the response names the server's strip config for
+the viewer), and `facets=1` adds resolution/source/status counts.
+Per-user spoiler stripping drops ratings/awards and language+naming
+facts for protected items unless the user revealed those categories.
+Admin look overrides pin a client look payload per item or whole series
+(≤500 keys). A daily rebuild task plus a library-change monitor keep
+entries fresh; `POST tag-cache/rebuild` forces a full pass.
+
+```
+GET    jellyplay/tag-cache/{userId}?since=&filterRevision=&knownStrip=&facets=&limit= → { entries: [tagEntry…], filterRevision, stripDigest, knownStripMatches, full, headRevision, facets? } | 403 {error: "tag-cache-user-mismatch"} — caller or admin only
+GET    jellyplay/tag-cache/item/{itemId}     → { entry } | 404 — cached or built on demand (Person items included)
+GET    jellyplay/tag-cache/look-overrides    [admin] → { overrides: [{ itemId, scope, lookJson, updatedAt, updatedBy }] }
+PUT    jellyplay/tag-cache/look-overrides    [admin] body { itemId, scope: item|series, lookJson } → { entry } | 400 {error: "invalid-look-override"}
+DELETE jellyplay/tag-cache/look-overrides/{itemId}?scope= [admin] → 204/404
+POST   jellyplay/tag-cache/rebuild           [admin] → { built }
+```
+
+## Catch Up (`catch-up`)
+
+Rotating deck-action log (schema v18: `catchup_log`, retained newest
+`CatchUp.LogRetentionRows`). Clients record watched/dismissed/watchlisted
+swipes; Undo deletes the caller's newest row so the Admin Summary always
+reflects net actions. The caller's dismissed set feeds the deck sampler's
+exclusion list. Wave 4.3 companions documented below as they land:
+`dtdd`, `wikidata-awards`, `anilist-reviews`, `translation`, `leaving-soon`.
+
+```
+POST   jellyplay/catchup                      body { itemId, action, itemName? } → 204 | 400 {error: "invalid-catchup-action"}
+POST   jellyplay/catchup/undo                 → 204/404 — deletes caller's newest row
+GET    jellyplay/catchup/dismissed            → { itemIds: [string] }
+GET    jellyplay/catchup/feed?userId=&action=&search=&since=&limit= → { entries: [{ id, userId, userName, itemId, itemName, action, ts }] } — admins see all (filters apply), others own rows only
+GET    jellyplay/catchup/summary    [admin]   → { summary: { users: [{ userId, userName, watched, dismissed, watchlisted }], topWatched: [{ itemId, title, count }], topDismissed: [...], topWatchlisted: [...] } }
+```
+
+## DoesTheDogDie Content Warnings (`dtdd`)
+
+Server-cached community trigger votes (schema v19: `dtdd_cache` +
+`dtdd_catalog`): found hits live 30d, confirmed misses 14d, unconfirmed
+retries hourly, and lookups pause when the monthly budget would fall to
+`Dtdd.MonthlyReserve`. Clients render severity chips (red ≥90%, orange
+75–89%, yellow 50–74%) plus green "not reported" chips for the user's
+tracked triggers.
+
+```
+GET    jellyplay/dtdd/warnings?mediaType=&tmdbId= → { warnings: { mediaType, tmdbId, found, confirmed, name?, topics: [{ id, name, yes, no, yesPercent }] } }
+GET    jellyplay/dtdd/catalog                      → { topics: [{ id, name, category, group }] }
+GET    jellyplay/dtdd/usage                [admin] → { usage: { remainingMonth?, limitMonth?, pausedUntilUnixMs? } }
+```
+
+## Wikidata Awards & Chart Ribbons (`wikidata-awards`)
+
+Cached SPARQL award claims (schema v20: `wikidata_awards_cache`, 30d hits /
+7d misses): title awards fold direct claims UNION person claims qualified
+"for work"; person awards carry their works. Ribbons merge RT Certified
+Fresh (MDBList tomatoes `certified` flag, cache-only) and the Letterboxd
+Top 250 rank (ranked MDBList list, `Wikidata.LetterboxdListId`) — and the
+same ribbons enrich the tag-cache Awards group.
+
+```
+GET    jellyplay/wikidata/awards?mediaType=&tmdbId= → { awards: { cacheKey, found, awards: [{ award, result, year?, recipients[], works[] }] } }
+GET    jellyplay/wikidata/person-awards?tmdbId=     → { awards: { cacheKey, found, awards: [...] } }
+GET    jellyplay/wikidata/ribbons?mediaType=&tmdbId=&imdbId= → { ribbons: { certifiedFresh, letterboxdRank? } }
+```
+
+## AniList Reviews & Translation (`anilist-reviews`, `translation`)
+
+Top-10 AniList reviews (GraphQL, in-memory 7d/1d cache) with bodies
+sanitized server-side (spoiler blocks masked, markdown/HTML stripped).
+Translation proxies the admin-configured LibreTranslate instance
+(`ReviewsExtra.LibreTranslateUrl`, never hardcoded) with a SQLite cache
+(schema v21: `translation_cache`, keyed by target+text hash, pruned
+weekly past 30d by `ClearTranslationCacheTask`); requests chunk
+paragraph-wise and preserve blank-line structure.
+
+```
+GET    jellyplay/anilist/reviews?anilistId= → { reviews: { siteUrl?, reviews: [{ author?, authorUrl?, summary?, body, score?, rating, ratingAmount, createdAt?, url? }] } }
+POST   jellyplay/translation                body { text, target } → { result: { translated, target } } | 400 {error: "translation-unconfigured"|"translation-failed"}
+GET    jellyplay/translation/languages      → { languages: [string] }
+```
+
+## Leaving Soon (`leaving-soon`)
+
+Maintainerr + Reclaimerr removal watch (schema v22: `leaving_soon_entries`).
+`RefreshLeavingSoonTagsTask` (daily) re-snapshots dated removals —
+Maintainerr delete times computed as addDate + `deleteAfterDays`,
+Reclaimerr from its `/api/v1/leaving-soon` feed — resolves Jellyfin ids,
+and patches the tag-cache Leaving fact per item (status tier 1 on
+posters). Actions address the governing provider (collection/candidate):
+Maintainerr keep = remove-from-collection, postpone = `/postpone`;
+Reclaimerr keep = protect/cancel-schedule, postpone = postpone/reschedule,
+user removal requests ride the trusted-proxy header when configured.
+
+```
+GET    jellyplay/leaving-soon                → { entries: [{ itemKey, jellyfinItemId?, title, leavesAt, providerKey, sizeBytes }], totalReclaimableBytes }
+POST   jellyplay/leaving-soon/refresh        → { count }
+POST   jellyplay/leaving-soon/keep           body { jellyfinItemId } → 204/404
+POST   jellyplay/leaving-soon/postpone       body { jellyfinItemId, days? } → 204 | 400 {error: "invalid-postpone-days"} | 404
+POST   jellyplay/leaving-soon/mark           body { jellyfinItemId } → 204/404 (Maintainerr manual collection)
+POST   jellyplay/leaving-soon/request-removal body { jellyfinItemId, reason? } → 204/404 (Reclaimerr user request)
+```
+
+## Server Ops: Branding, Cache Epoch, What's New, Usage (`branding`, `usage-stats`)
+
+Schema v23 ops state: the branding singleton, the cache-invalidation
+epoch, and daily usage counters. Branding assets are proxied same-origin
+at `/jellyplay/branding/assets/{logo|splash|banner}` by a startup-filter
+middleware. `POST admin/cache/invalidate` bumps the epoch and broadcasts
+`cache-invalidated {epoch}` on the events stream; clients compare
+`GET cache/epoch` at connect and wipe on mismatch. Usage counters are
+opt-in (`UsageStats.Enabled`); the preview is always local and the daily
+send task posts only to the admin-configured `UsageStats.EndpointUrl`.
+
+```
+GET    jellyplay/branding                        → { branding: { enabled, logoUrl?, splashUrl?, bannerUrl?, serverName? } }
+GET    jellyplay/branding/public                 → { branding: {...} } (anonymous — login screen)
+PUT    jellyplay/branding                [admin] body { enabled, logoUrl?, splashUrl?, bannerUrl?, serverName? } → { branding }
+GET    jellyplay/sessions/active                 → { sessions: [{ userId?, userName?, deviceName?, clientName?, itemId?, itemName?, mediaType?, playMethod?, transcodeReasons[], progressPercent?, isPaused, remoteEndPoint? }] } — remoteEndPoint redacted (null) for non-admins
+GET    jellyplay/cache/epoch                     → { epoch }
+POST   jellyplay/admin/cache/invalidate  [admin] → { epoch } (+ SSE cache-invalidated broadcast)
+GET    jellyplay/admin/whatsnew          [admin] → { entries: [{ id, title, settingKey?, routeKind, version }] }
+GET    jellyplay/admin/usage/preview     [admin] → { preview: { events: [{ eventName, day, count }], generatedAt, payloadJson } }
+POST   jellyplay/admin/usage/send        [admin] → { sent }
+POST   jellyplay/usage/event                     body { name } → 204 (opt-in counters)
+```
+
 ## Newsletter (`newsletter`) — root-level routes (pre-existing client stubs)
 
 ```
@@ -490,6 +798,26 @@ GET jellyplay/tmdb/seasonRatings?tmdbId=&seasonNumber=  → { season, episodes: 
 GET jellyplay/tmdb/nextEpisode?tmdbId=     → { name?, airDate? }
 GET jellyplay/imdb/charts                  → { chart: "top250", entries: [{rank, title, year?, imdbId?, rating?}], fetchedAt }
 ```
+
+MDBList multi-scale + sync (Wave 4.2, scheduled tasks only — no new
+routes): `MdblistRatingsFetchTask` warms the per-IMDb cache for library
+titles and stops spending once the account's remaining quota would fall to
+`Ratings.MdblistFetchReserveRequests` (read live from the MDBList user
+endpoint, which does not itself count against quota). `MdblistRatingsSyncTask`
+then copies cached scores into Jellyfin's `CommunityRating` (0–10) and
+`CriticRating` (0–100) from the configured primary/fallback sources
+(`MdblistCommunitySource`/`MdblistCriticSource`, source aliases folded —
+tomatoes ≡ rottentomatoes ≡ rtcritics, Roger Ebert on its native /4 scale);
+by default it only fills empty fields, and `MdblistSyncOverwriteExisting`
+turns it into a full mirror. Sync is off unless `MdblistSyncEnabled`.
+Clients render the native-scale values through their own per-source scale
+preferences (`media_tag_config`). Two further daily tasks mirror metadata
+tags the clients render as clickable synced-tag chips:
+`ArrTagsSyncTask` (`TagSync.ArrTagsEnabled`, default off) writes
+`JE Arr Tag: <label>` from bridged Sonarr/Radarr tag lists (tvdb/tmdb
+matched, stale synced tags cleaned when `ArrTagsClearOld`), and
+`AudioLanguageTagsSyncTask` (`TagSync.AudioLanguageTagsEnabled`, default
+off) writes `JE Language: <name>` from the tag-cache audio languages.
 
 ## OMDb awards (`omdb-awards`)
 

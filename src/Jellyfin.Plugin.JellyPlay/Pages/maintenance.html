@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>JellyPlay maintenance mode</title>
+</head>
+<body>
+    <div data-role="page" id="jellyplayMaintenancePage" class="page type-interior jellyplayMaintenancePage">
+        <div data-role="content">
+            <div class="content-primary">
+                <div class="verticalSection">
+                    <h2 class="sectionTitle" data-i18n="MaintenancePageTitle">JellyPlay maintenance mode</h2>
+                    <p class="sectionDescription" data-i18n="MaintenancePageDescription">Scheduled or manual windows during which non-admin accounts lock. Pre-lock account state is journaled in the plugin database and always restored when the window ends — including after a server crash. Administrators never lock.</p>
+                    <p><a is="emby-linkbutton" class="raised emby-button" href="#/configurationpage?name=JellyPlay"><span data-i18n="ArrBackToConfig">Back to JellyPlay configuration</span></a></p>
+                    <p class="sectionDescription" id="jellyplayMaintenanceState"></p>
+                </div>
+
+                <div class="verticalSection" style="margin-top:2em">
+                    <h3 class="sectionTitle" data-i18n="MaintenanceSectionWindow">Window</h3>
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:1em">
+                        <label style="display:flex;align-items:center;gap:6px">
+                            <input id="jellyplayMaintenanceEnabled" type="checkbox" />
+                            <span data-i18n="MaintenanceFieldEnabled">Enabled</span>
+                        </label>
+                        <div class="jellyplay-field narrow">
+                            <label class="jellyplay-field-label" for="jellyplayMaintenanceMode" data-i18n="MaintenanceFieldMode">Mode</label>
+                            <select id="jellyplayMaintenanceMode" class="emby-select">
+                                <option value="manual" data-i18n="MaintenanceModeManual">Manual (until a time)</option>
+                                <option value="daily" data-i18n="MaintenanceModeDaily">Daily window</option>
+                            </select>
+                        </div>
+                        <div class="jellyplay-field">
+                            <label class="jellyplay-field-label" for="jellyplayMaintenanceLockMode" data-i18n="MaintenanceFieldLockMode">Lock</label>
+                            <select id="jellyplayMaintenanceLockMode" class="emby-select">
+                                <option value="both" data-i18n="MaintenanceLockBoth">Accounts + remote access</option>
+                                <option value="accounts" data-i18n="MaintenanceLockAccounts">Accounts only</option>
+                                <option value="remote" data-i18n="MaintenanceLockRemote">Remote access only</option>
+                            </select>
+                        </div>
+                        <div class="jellyplay-field" style="flex:1 1 300px">
+                            <label class="jellyplay-field-label" for="jellyplayMaintenanceMessage" data-i18n="MaintenanceFieldMessage">Message (supports {countdown} and {ends_at})</label>
+                            <input id="jellyplayMaintenanceMessage" class="emby-input" type="text" placeholder="Down for maintenance — back in {countdown}" />
+                        </div>
+                        <div class="jellyplay-field">
+                            <label class="jellyplay-field-label" for="jellyplayMaintenanceEndsAt" data-i18n="MaintenanceFieldEndsAt">Ends at (manual)</label>
+                            <input id="jellyplayMaintenanceEndsAt" class="emby-input" type="datetime-local" />
+                        </div>
+                        <div class="jellyplay-field">
+                            <label class="jellyplay-field-label" for="jellyplayMaintenanceDailyStart" data-i18n="MaintenanceFieldDailyStart">Daily from</label>
+                            <input id="jellyplayMaintenanceDailyStart" class="emby-input" type="time" value="00:00" />
+                        </div>
+                        <div class="jellyplay-field">
+                            <label class="jellyplay-field-label" for="jellyplayMaintenanceDailyEnd" data-i18n="MaintenanceFieldDailyEnd">Daily until</label>
+                            <input id="jellyplayMaintenanceDailyEnd" class="emby-input" type="time" value="08:00" />
+                        </div>
+                        <div class="jellyplay-field" style="flex:1 1 260px">
+                            <label class="jellyplay-field-label" for="jellyplayMaintenanceUsers" data-i18n="MaintenanceFieldUsers">Target user ids (comma-separated, blank = all non-admins)</label>
+                            <input id="jellyplayMaintenanceUsers" class="emby-input" type="text" />
+                        </div>
+                        <button is="emby-button" type="button" id="jellyplayMaintenanceSave" class="raised button-submit emby-button"><span data-i18n="MaintenanceSave">Save window</span></button>
+                        <button is="emby-button" type="button" id="jellyplayMaintenanceClear" class="raised emby-button"><span data-i18n="MaintenanceClear">Clear &amp; restore accounts</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Bump v whenever maintenance.js changes: the config page endpoints send no
+             cache headers, so browsers would otherwise keep running stale JS. -->
+        <script type="text/javascript" src="configurationpage?name=JellyPlayCommon.js&amp;v=1"></script>
+        <script type="text/javascript" src="configurationpage?name=JellyPlayMaintenance.js&amp;v=1"></script>
+    </div>
+</body>
+</html>

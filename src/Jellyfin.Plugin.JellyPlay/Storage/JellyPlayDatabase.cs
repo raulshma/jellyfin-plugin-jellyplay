@@ -26,7 +26,7 @@ public sealed partial class JellyPlayDatabase : IDisposable
     public const string BaseProfile = "";
 
     /// <summary>The schema version produced by this build's DDL + migrations.</summary>
-    public const int CurrentSchemaVersion = 9;
+    public const int CurrentSchemaVersion = 23;
 
     private const string SettingsTable = "settings";
     private const string ChangeLogTable = "change_log";
@@ -44,6 +44,30 @@ public sealed partial class JellyPlayDatabase : IDisposable
     private const string AdminDefaultsTable = "admin_defaults";
     private const string SyncHistoryTable = "sync_history";
     private const string SnapshotsTable = "user_snapshots";
+    private const string ArrServersTable = "arr_servers";
+    private const string ArrPathMappingsTable = "arr_path_mappings";
+    private const string SpoilerGuardTable = "spoiler_guard";
+    private const string SpoilerPendingTable = "spoiler_guard_pending";
+    private const string SpoilerOverridesTable = "spoiler_guard_overrides";
+    private const string HiddenContentTable = "hidden_content";
+    private const string VideoBookmarksTable = "video_bookmarks";
+    private const string UserReviewsTable = "user_reviews";
+    private const string ActivityFeedTable = "activity_feed";
+    private const string MaintenanceStateTable = "maintenance_state";
+    private const string MaintenanceLockTable = "maintenance_lock_journal";
+    private const string WatchlistRetentionTable = "watchlist_retention";
+    private const string TagCacheTable = "tag_cache";
+    private const string TagLookOverridesTable = "tag_look_overrides";
+    private const string MatroskaLanguageCacheTable = "matroska_language_cache";
+    private const string CatchUpLogTable = "catchup_log";
+    private const string DtddCacheTable = "dtdd_cache";
+    private const string DtddCatalogTable = "dtdd_catalog";
+    private const string WikidataAwardsCacheTable = "wikidata_awards_cache";
+    private const string TranslationCacheTable = "translation_cache";
+    private const string LeavingSoonEntriesTable = "leaving_soon_entries";
+    private const string BrandingStateTable = "branding_state";
+    private const string CacheInvalidationStateTable = "cache_invalidation_state";
+    private const string UsageCountersTable = "usage_counters";
 
     /// <summary>Canonical sync-history read surface, shared by every history select (a schema change touches this once).</summary>
     private const string SyncHistoryColumns =
@@ -211,6 +235,308 @@ public sealed partial class JellyPlayDatabase : IDisposable
                 // The profile-scoped delta join (GetChangedSettings) filters
                 // change_log by (UserId, Profile) with a Seq ordering.
                 $"create index if not exists idx_{ChangeLogTable}_user_profile_seq on {ChangeLogTable}(UserId, Profile, Seq)"
+            ])),
+        (10, "arr_bridge",
+            connection => connection.RunQueries(
+            [
+                // Encrypted *arr/Shoko server configs: ApiKeyEnc is a
+                // SecretBox AES-GCM payload (plaintext only when the key box is
+                // inert at save time — read-through mirrors the Seerr sessions).
+                // No FK on ServerId below: pooled connections do not enable
+                // foreign_keys, so the delete cascade is service-side.
+                $@"create table if not exists {ArrServersTable} (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Kind TEXT NOT NULL,
+                    Name TEXT NOT NULL,
+                    BaseUrl TEXT NOT NULL,
+                    ApiKeyEnc BLOB NULL,
+                    Enabled INTEGER NOT NULL DEFAULT 1,
+                    CreatedAt INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL)",
+                $"create index if not exists idx_{ArrServersTable}_kind on {ArrServersTable}(Kind, Enabled)",
+                $@"create table if not exists {ArrPathMappingsTable} (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    ServerId INTEGER NOT NULL,
+                    JellyfinPath TEXT NOT NULL,
+                    ArrPath TEXT NOT NULL,
+                    CreatedAt INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL)",
+                $"create index if not exists idx_{ArrPathMappingsTable}_server on {ArrPathMappingsTable}(ServerId)"
+            ])),
+        (11, "spoiler_guard",
+            connection => connection.RunQueries(
+            [
+                // Spoiler Guard: per-user protections (series/movie/
+                // collection), pending Seerr pre-arms capped at 500/user, and
+                // per-user category overrides. No FKs (pooled connections do
+                // not enable foreign_keys reliably per the v10 note).
+                $@"create table if not exists {SpoilerGuardTable} (
+                    UserId TEXT NOT NULL,
+                    ItemId TEXT NOT NULL,
+                    Kind TEXT NOT NULL,
+                    TmdbId TEXT NULL,
+                    TvdbId TEXT NULL,
+                    Enabled INTEGER NOT NULL DEFAULT 1,
+                    CreatedAt INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL,
+                    primary key (UserId, ItemId))",
+                $"create index if not exists idx_{SpoilerGuardTable}_user_enabled on {SpoilerGuardTable}(UserId, Enabled)",
+                $"create index if not exists idx_{SpoilerGuardTable}_tmdb on {SpoilerGuardTable}(UserId, TmdbId)",
+                $"create index if not exists idx_{SpoilerGuardTable}_tvdb on {SpoilerGuardTable}(UserId, TvdbId)",
+                $@"create table if not exists {SpoilerPendingTable} (
+                    UserId TEXT NOT NULL,
+                    ProviderKey TEXT NOT NULL,
+                    MediaType TEXT NOT NULL,
+                    Title TEXT NULL,
+                    CreatedAt INTEGER NOT NULL,
+                    primary key (UserId, ProviderKey))",
+                $"create index if not exists idx_{SpoilerPendingTable}_user_created on {SpoilerPendingTable}(UserId, CreatedAt)",
+                $@"create table if not exists {SpoilerOverridesTable} (
+                    UserId TEXT NOT NULL,
+                    Category TEXT NOT NULL,
+                    Reveal INTEGER NOT NULL DEFAULT 0,
+                    UpdatedAt INTEGER NOT NULL,
+                    primary key (UserId, Category))"
+            ])),
+        (12, "hidden_content",
+            connection => connection.RunQueries(
+            [
+                // Full Hidden Content: per-user global/scoped
+                // suppressions across surfaces, cast included. SeriesId
+                // carries the parent-series inheritance key for children.
+                $@"create table if not exists {HiddenContentTable} (
+                    UserId TEXT NOT NULL,
+                    ItemId TEXT NOT NULL,
+                    TargetType TEXT NOT NULL,
+                    Scope TEXT NOT NULL,
+                    SeriesId TEXT NULL,
+                    CreatedAt INTEGER NOT NULL,
+                    primary key (UserId, ItemId, Scope))",
+                $"create index if not exists idx_{HiddenContentTable}_user_scope on {HiddenContentTable}(UserId, Scope)",
+                $"create index if not exists idx_{HiddenContentTable}_series on {HiddenContentTable}(UserId, SeriesId)"
+            ])),
+        (13, "video_bookmarks",
+            connection => connection.RunQueries(
+            [
+                // Video playback bookmarks: timestamped pins with
+                // provider fallback coordinates. Deliberately separate from
+                // the book-reader `bookmarks` table (v1 baseline).
+                $@"create table if not exists {VideoBookmarksTable} (
+                    Id TEXT PRIMARY KEY,
+                    UserId TEXT NOT NULL,
+                    ItemId TEXT NOT NULL,
+                    TimestampTicks INTEGER NOT NULL,
+                    Label TEXT NOT NULL,
+                    TmdbId TEXT NULL,
+                    TvdbId TEXT NULL,
+                    SeasonNumber INTEGER NULL,
+                    EpisodeNumber INTEGER NULL,
+                    CreatedAt INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL)",
+                $"create index if not exists idx_{VideoBookmarksTable}_user_item on {VideoBookmarksTable}(UserId, ItemId, TimestampTicks)",
+                $"create index if not exists idx_{VideoBookmarksTable}_user_tmdb on {VideoBookmarksTable}(UserId, TmdbId)",
+                $"create index if not exists idx_{VideoBookmarksTable}_user_tvdb on {VideoBookmarksTable}(UserId, TvdbId)"
+            ])),
+        (14, "social_reviews_activity",
+            connection => connection.RunQueries(
+            [
+                // Household reviews + activity feed: one review
+                // per (user, item); the feed is an append-only sighting log
+                // pruned to the newest rows by the service.
+                $@"create table if not exists {UserReviewsTable} (
+                    Id TEXT PRIMARY KEY,
+                    UserId TEXT NOT NULL,
+                    ItemId TEXT NOT NULL,
+                    Rating REAL NULL,
+                    Body TEXT NOT NULL,
+                    CreatedAt INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL,
+                    unique (UserId, ItemId))",
+                $"create index if not exists idx_{UserReviewsTable}_item on {UserReviewsTable}(ItemId, CreatedAt)",
+                $@"create table if not exists {ActivityFeedTable} (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    UserId TEXT NOT NULL,
+                    ItemId TEXT NOT NULL,
+                    ItemName TEXT NOT NULL,
+                    Kind TEXT NOT NULL,
+                    Detail TEXT NULL,
+                    Ts INTEGER NOT NULL)",
+                $"create index if not exists idx_{ActivityFeedTable}_ts on {ActivityFeedTable}(Ts desc)",
+                $"create index if not exists idx_{ActivityFeedTable}_user_ts on {ActivityFeedTable}(UserId, Ts desc)"
+            ])),
+        (15, "maintenance_mode",
+            connection => connection.RunQueries(
+            [
+                // Maintenance Mode: the single window row plus the
+                // crash-safe lock journal (pre-lock policy facts per user).
+                $@"create table if not exists {MaintenanceStateTable} (
+                    Id INTEGER PRIMARY KEY CHECK (Id = 1),
+                    Enabled INTEGER NOT NULL DEFAULT 0,
+                    Mode TEXT NOT NULL,
+                    Message TEXT NOT NULL,
+                    EndsAt INTEGER NOT NULL DEFAULT 0,
+                    DailyStartMinute INTEGER NOT NULL DEFAULT 0,
+                    DailyEndMinute INTEGER NOT NULL DEFAULT 0,
+                    LockMode TEXT NOT NULL,
+                    UserIdsJson TEXT NOT NULL,
+                    UpdatedAt INTEGER NOT NULL)",
+                $@"create table if not exists {MaintenanceLockTable} (
+                    UserId TEXT PRIMARY KEY,
+                    WasDisabled INTEGER NOT NULL,
+                    WasRemoteEnabled INTEGER NOT NULL,
+                    LockedAt INTEGER NOT NULL)"
+            ])),
+        (16, "watchlist_retention",
+            connection => connection.RunQueries(
+            [
+                // Bidirectional watchlist sync retention: one row
+                // per (user, item-key, source) proving a sync happened, so a
+                // policy removal does not flap back as a re-add.
+                $@"create table if not exists {WatchlistRetentionTable} (
+                    UserId TEXT NOT NULL,
+                    ItemKey TEXT NOT NULL,
+                    Source TEXT NOT NULL,
+                    Ts INTEGER NOT NULL,
+                    primary key (UserId, ItemKey, Source))",
+                $"create index if not exists idx_{WatchlistRetentionTable}_user on {WatchlistRetentionTable}(UserId)"
+            ])),
+        (17, "tag_cache",
+            connection => connection.RunQueries(
+            [
+                // Extended media tags: one precomputed payload per
+                // library item (all ten tag groups), served incrementally by
+                // Revision cursor; admin per-item look overrides (cap 500,
+                // enforced by the service); and the Matroska language cache
+                // keyed by file path hash + file ticks.
+                $@"create table if not exists {TagCacheTable} (
+                    ItemId TEXT PRIMARY KEY,
+                    Type TEXT NOT NULL,
+                    TmdbId TEXT NULL,
+                    SeriesId TEXT NULL,
+                    PayloadJson TEXT NOT NULL,
+                    Revision INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL)",
+                $"create index if not exists idx_{TagCacheTable}_revision on {TagCacheTable}(Revision)",
+                $"create index if not exists idx_{TagCacheTable}_tmdb on {TagCacheTable}(TmdbId)",
+                $@"create table if not exists {TagLookOverridesTable} (
+                    ItemId TEXT NOT NULL,
+                    Scope TEXT NOT NULL,
+                    LookJson TEXT NOT NULL,
+                    UpdatedAt INTEGER NOT NULL,
+                    UpdatedBy TEXT NOT NULL,
+                    primary key (ItemId, Scope))",
+                $@"create table if not exists {MatroskaLanguageCacheTable} (
+                    PathHash TEXT PRIMARY KEY,
+                    Path TEXT NOT NULL,
+                    AudioLanguagesJson TEXT NOT NULL,
+                    SubtitleLanguagesJson TEXT NOT NULL,
+                    SdhLanguagesJson TEXT NOT NULL,
+                    FileTicks INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL)"
+            ])),
+        (18, "catchup_log",
+            connection => connection.RunQueries(
+            [
+                // Catch Up triage log: append-only deck actions
+                // (watched|dismissed|watchlisted); undos delete the caller's
+                // latest row, retention prunes to the newest rows.
+                $@"create table if not exists {CatchUpLogTable} (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    UserId TEXT NOT NULL,
+                    ItemId TEXT NOT NULL,
+                    ItemName TEXT NOT NULL,
+                    Action TEXT NOT NULL,
+                    Ts INTEGER NOT NULL)",
+                $"create index if not exists idx_{CatchUpLogTable}_user_ts on {CatchUpLogTable}(UserId, Ts desc)",
+                $"create index if not exists idx_{CatchUpLogTable}_ts on {CatchUpLogTable}(Ts desc)"
+            ])),
+        (19, "dtdd_cache",
+            connection => connection.RunQueries(
+            [
+                // DoesTheDogDie: per-title warning cache (30d hit /
+                // 14d miss / 1h unconfirmed-retry TTLs enforced by the service)
+                // plus the singleton topic catalog (30d).
+                $@"create table if not exists {DtddCacheTable} (
+                    MediaType TEXT NOT NULL,
+                    TmdbId TEXT NOT NULL,
+                    Found INTEGER NOT NULL,
+                    Confirmed INTEGER NOT NULL,
+                    ItemId INTEGER NULL,
+                    Name TEXT NOT NULL,
+                    TopicsJson TEXT NOT NULL,
+                    FetchedAt INTEGER NOT NULL,
+                    primary key (MediaType, TmdbId))",
+                $@"create table if not exists {DtddCatalogTable} (
+                    Id INTEGER PRIMARY KEY CHECK (Id = 1),
+                    PayloadJson TEXT NOT NULL,
+                    FetchedAt INTEGER NOT NULL)"
+            ])),
+        (20, "wikidata_awards_cache",
+            connection => connection.RunQueries(
+            [
+                // Wikidata detailed awards: SPARQL results cached
+                // per title/person key (movie:{tmdb} | tv:{tmdb} |
+                // person:{tmdb}); Found=0 rows are confirmed misses.
+                $@"create table if not exists {WikidataAwardsCacheTable} (
+                    CacheKey TEXT PRIMARY KEY,
+                    Found INTEGER NOT NULL,
+                    PayloadJson TEXT NOT NULL,
+                    FetchedAt INTEGER NOT NULL)"
+            ])),
+        (21, "translation_cache",
+            connection => connection.RunQueries(
+            [
+                // Review translation cache: SHA-256 of
+                // target+"\n"+source-text → translated text; the weekly
+                // clear task prunes aged rows.
+                $@"create table if not exists {TranslationCacheTable} (
+                    CacheKey TEXT PRIMARY KEY,
+                    Target TEXT NOT NULL,
+                    Translated TEXT NOT NULL,
+                    FetchedAt INTEGER NOT NULL)"
+            ])),
+        (22, "leaving_soon_entries",
+            connection => connection.RunQueries(
+            [
+                // Leaving Soon snapshot: dated removals from
+                // Maintainerr/Reclaimerr refreshed by the daily sweep;
+                // ProviderKey prefixes the governing collection/candidate.
+                $@"create table if not exists {LeavingSoonEntriesTable} (
+                    ProviderKey TEXT NOT NULL,
+                    CandidateKey TEXT NOT NULL,
+                    ExternalId TEXT NULL,
+                    ItemKey TEXT NOT NULL,
+                    JellyfinItemId TEXT NULL,
+                    Title TEXT NOT NULL,
+                    LeavesAt INTEGER NOT NULL,
+                    SizeBytes INTEGER NOT NULL,
+                    UpdatedAt INTEGER NOT NULL,
+                    primary key (ProviderKey, ItemKey, CandidateKey))",
+                $"create index if not exists idx_{LeavingSoonEntriesTable}_leaves on {LeavingSoonEntriesTable}(LeavesAt)",
+                $"create index if not exists idx_{LeavingSoonEntriesTable}_jellyfin on {LeavingSoonEntriesTable}(JellyfinItemId)"
+            ])),
+        (23, "ops_state",
+            connection => connection.RunQueries(
+            [
+                // Server ops: branding singleton, cache
+                // invalidation epoch singleton, and daily usage counters.
+                $@"create table if not exists {BrandingStateTable} (
+                    Id INTEGER PRIMARY KEY CHECK (Id = 1),
+                    Enabled INTEGER NOT NULL DEFAULT 0,
+                    LogoUrl TEXT NOT NULL,
+                    SplashUrl TEXT NOT NULL,
+                    BannerUrl TEXT NOT NULL,
+                    ServerName TEXT NOT NULL,
+                    UpdatedAt INTEGER NOT NULL)",
+                $@"create table if not exists {CacheInvalidationStateTable} (
+                    Id INTEGER PRIMARY KEY CHECK (Id = 1),
+                    Epoch INTEGER NOT NULL DEFAULT 0,
+                    UpdatedAt INTEGER NOT NULL)",
+                $@"create table if not exists {UsageCountersTable} (
+                    EventName TEXT NOT NULL,
+                    Day TEXT NOT NULL,
+                    Count INTEGER NOT NULL,
+                    primary key (EventName, Day))"
             ]))
     ];
 

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>JellyPlay branding</title>
+</head>
+<body>
+    <div data-role="page" id="jellyplayBrandingPage" class="page type-interior jellyplayBrandingPage">
+        <div data-role="content">
+            <div class="content-primary">
+                <div class="verticalSection">
+                    <h2 class="sectionTitle" data-i18n="BrandingPageTitle">JellyPlay branding</h2>
+                    <p class="sectionDescription" data-i18n="BrandingPageDescription">Custom server logo, splash and banner shown by JellyPlay clients (login, home header). Assets are proxied same-origin at /jellyplay/branding/assets/&lt;slot&gt;.</p>
+                    <p><a is="emby-linkbutton" class="raised emby-button" href="#/configurationpage?name=JellyPlay"><span data-i18n="ArrBackToConfig">Back to JellyPlay configuration</span></a></p>
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:1em">
+                        <label style="display:flex;align-items:center;gap:6px">
+                            <input id="jellyplayBrandingEnabled" type="checkbox" />
+                            <span data-i18n="BrandingEnabled">Enabled</span>
+                        </label>
+                        <div class="jellyplay-field" style="flex:1 1 280px">
+                            <label class="jellyplay-field-label" for="jellyplayBrandingLogo" data-i18n="BrandingLogo">Logo URL</label>
+                            <input id="jellyplayBrandingLogo" class="emby-input" type="text" placeholder="https://example.com/logo.svg" />
+                        </div>
+                        <div class="jellyplay-field" style="flex:1 1 280px">
+                            <label class="jellyplay-field-label" for="jellyplayBrandingSplash" data-i18n="BrandingSplash">Splash URL</label>
+                            <input id="jellyplayBrandingSplash" class="emby-input" type="text" placeholder="https://example.com/splash.png" />
+                        </div>
+                        <div class="jellyplay-field" style="flex:1 1 280px">
+                            <label class="jellyplay-field-label" for="jellyplayBrandingBanner" data-i18n="BrandingBanner">Banner URL</label>
+                            <input id="jellyplayBrandingBanner" class="emby-input" type="text" placeholder="https://example.com/banner.png" />
+                        </div>
+                        <div class="jellyplay-field" style="flex:1 1 280px">
+                            <label class="jellyplay-field-label" for="jellyplayBrandingName" data-i18n="BrandingServerName">Server name override</label>
+                            <input id="jellyplayBrandingName" class="emby-input" type="text" placeholder="My Media Server" />
+                        </div>
+                        <button is="emby-button" type="button" id="jellyplayBrandingSave" class="raised button-submit emby-button"><span data-i18n="BrandingSave">Save branding</span></button>
+                        <button is="emby-button" type="button" id="jellyplayCacheInvalidate" class="raised emby-button"><span data-i18n="CacheInvalidate">Clear all client caches</span></button>
+                    </div>
+                    <p class="sectionDescription" id="jellyplayBrandingState"></p>
+                </div>
+            </div>
+        </div>
+        <!-- Bump v whenever branding.js changes: the config page endpoints send no
+             cache headers, so browsers would otherwise keep running stale JS. -->
+        <script type="text/javascript" src="configurationpage?name=JellyPlayCommon.js&amp;v=1"></script>
+        <script type="text/javascript" src="configurationpage?name=JellyPlayBranding.js&amp;v=1"></script>
+    </div>
+</body>
+</html>

@@ -317,7 +317,7 @@
             "ns": "prefs",
             "key": "theme_variant",
             "label": "Theme Style",
-            "description": "Pick a themed look: Standard, Synthwave, Soothing, Monochrome, Vivid, Aurora, Sakura, or Vector Pop",
+            "description": "Pick a themed look: Standard, Synthwave, Soothing, Monochrome, Vivid, Aurora, Sakura, Vector Pop, Expressive, or Minimal",
             "group": "Appearance",
             "valueType": "string",
             "defaultValue": "standard"
@@ -402,6 +402,43 @@
             "group": "Appearance",
             "valueType": "string",
             "defaultValue": "cobalt"
+        },
+        {
+            "ns": "prefs",
+            "key": "colored_ratings_enabled",
+            "label": "Colored Rating Pills",
+            "description": "Color age-rating pills by their classification board on details and in the player",
+            "group": "Appearance",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "daily_theme_rotation_enabled",
+            "label": "Daily Theme Rotation",
+            "description": "Switch to a different theme style every day",
+            "group": "Appearance",
+            "valueType": "boolean",
+            "defaultValue": false
+        },
+        {
+            "ns": "prefs",
+            "key": "icon_style",
+            "label": "Icon Style",
+            "description": "Glyph set for tags, badges, detail chips and activity icons",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "LUCIDE",
+            "options": [
+                "LUCIDE",
+                "MATERIAL",
+                "EMOJI"
+            ],
+            "optionLabels": [
+                "Lucide",
+                "Material",
+                "Emoji"
+            ]
         },
         {
             "ns": "prefs",
@@ -779,6 +816,214 @@
             "optionLabels": [
                 "Platform",
                 "None"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_corner_radius",
+            "label": "Corner radius",
+            "description": "Square to roomy corners over the variant",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "SQUARE",
+                "TIGHT",
+                "BALANCED",
+                "STANDARD",
+                "ROOMY"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Square",
+                "Tight",
+                "Balanced",
+                "Standard",
+                "Roomy"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_border_style",
+            "label": "Borders",
+            "description": "Card and panel outline strength",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "NONE",
+                "SOFT",
+                "HAIRLINE",
+                "STRONG"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "None",
+                "Soft",
+                "Hairline",
+                "Strong"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_panel_style",
+            "label": "Panel style",
+            "description": "Flat hairline panels or legacy chrome",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "FLAT",
+                "LEGACY_CHROME"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Flat",
+                "Legacy Chrome"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_spacing_scale",
+            "label": "Spacing",
+            "description": "Scale every padding and rhythm token",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "COMPACT",
+                "DEFAULT",
+                "ROOMY"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Compact",
+                "Default",
+                "Roomy"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_elevation",
+            "label": "Elevation",
+            "description": "Shadow and tonal depth of cards and chrome",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "FLAT",
+                "SOFT",
+                "RAISED"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Flat",
+                "Soft",
+                "Raised"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_chip_selection",
+            "label": "Chip selection",
+            "description": "Accent fill or quiet surface step",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "ACCENT",
+                "SURFACE_STEP"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Accent",
+                "Surface Step"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_motion_style",
+            "label": "Motion",
+            "description": "Instant panels or standard transitions",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "INSTANT",
+                "STANDARD",
+                "EXPRESSIVE"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Instant",
+                "Standard",
+                "Expressive"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_mono_values",
+            "label": "Number font",
+            "description": "Monospace for values and timestamps",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "ON",
+                "OFF"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "On",
+                "Off"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_title_weight",
+            "label": "Title weight",
+            "description": "Screen and section heading weight",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "MEDIUM",
+                "BOLD"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Medium",
+                "Bold"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "appearance_primary_fill",
+            "label": "Play button fill",
+            "description": "Accent, neutral, or flat panel",
+            "group": "Appearance",
+            "valueType": "enum",
+            "defaultValue": "VARIANT_DEFAULT",
+            "options": [
+                "VARIANT_DEFAULT",
+                "ACCENT",
+                "NEUTRAL",
+                "FLAT_PANEL"
+            ],
+            "optionLabels": [
+                "Variant Default",
+                "Accent",
+                "Neutral",
+                "Flat Panel"
             ]
         },
         {
@@ -1336,6 +1581,25 @@
                 "Slideshow",
                 "Detailed",
                 "Tv Slider"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "home_hero_height",
+            "label": "Home Hero Height",
+            "description": "Compact, standard or large home hero banner",
+            "group": "Home & discovery",
+            "valueType": "enum",
+            "defaultValue": "COMPACT",
+            "options": [
+                "COMPACT",
+                "STANDARD",
+                "LARGE"
+            ],
+            "optionLabels": [
+                "Compact",
+                "Standard",
+                "Large"
             ]
         },
         {
@@ -2118,6 +2382,71 @@
             "group": "Video player",
             "valueType": "boolean",
             "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "video_pip_button_enabled",
+            "label": "Picture-in-Picture Button",
+            "description": "Show the floating Picture-in-Picture button in the player header",
+            "group": "Video player",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "video_jump_back_button_enabled",
+            "label": "Jump Back Button",
+            "description": "Show a quick button to jump back to your previous seek position",
+            "group": "Video player",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "desktop_auto_pip_on_focus_loss",
+            "label": "Auto Mini-Player on Focus Loss",
+            "description": "Open the floating Picture-in-Picture window automatically when switching away or minimizing",
+            "group": "Video player",
+            "valueType": "boolean",
+            "defaultValue": false
+        },
+        {
+            "ns": "prefs",
+            "key": "pause_details_delay_seconds",
+            "label": "Pause Details Delay",
+            "description": "Delay in seconds before showing pause details",
+            "group": "Video player",
+            "valueType": "number",
+            "defaultValue": 0,
+            "min": 0.0,
+            "max": 60.0
+        },
+        {
+            "ns": "prefs",
+            "key": "pause_details_tap_to_resume",
+            "label": "Tap Pause Details to Resume",
+            "description": "Tap the pause details overlay to resume playback",
+            "group": "Video player",
+            "valueType": "boolean",
+            "defaultValue": false
+        },
+        {
+            "ns": "prefs",
+            "key": "player_osd_ratings_enabled",
+            "label": "Show Ratings in Player OSD",
+            "description": "Show age rating and scores in the video player header",
+            "group": "Video player",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "playback_advisory_card_enabled",
+            "label": "Playback Advisory Card",
+            "description": "5-second parental rating and content advisory banner on start",
+            "group": "Video player",
+            "valueType": "boolean",
+            "defaultValue": false
         },
         {
             "ns": "prefs",
@@ -4653,6 +4982,46 @@
             "group": "Library",
             "valueType": "boolean",
             "defaultValue": false
+        },
+        {
+            "ns": "prefs",
+            "key": "random_picker_config",
+            "label": "Random Picker Config",
+            "description": "",
+            "group": "Library",
+            "valueType": "string"
+        },
+        {
+            "ns": "prefs",
+            "key": "elsewhere_config",
+            "label": "Elsewhere Config",
+            "description": "",
+            "group": "Library",
+            "valueType": "string"
+        },
+        {
+            "ns": "prefs",
+            "key": "calendar_config",
+            "label": "Calendar Config",
+            "description": "",
+            "group": "Library",
+            "valueType": "string"
+        },
+        {
+            "ns": "prefs",
+            "key": "dtdd_tracked_triggers",
+            "label": "Dtdd Tracked Triggers",
+            "description": "",
+            "group": "Library",
+            "valueType": "string"
+        },
+        {
+            "ns": "prefs",
+            "key": "media_tag_config",
+            "label": "Media Tag Config",
+            "description": "",
+            "group": "Library",
+            "valueType": "string"
         },
         {
             "ns": "prefs",

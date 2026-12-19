@@ -636,4 +636,277 @@
   <data name="PushDryRunUnsupported" xml:space="preserve">
     <value>The server did not return a dry-run report.</value>
   </data>
+  <data name="ArrOpen" xml:space="preserve">
+    <value>Open *arr bridge (Sonarr/Radarr/Bazarr/Shoko instances &amp; path mappings)</value>
+  </data>
+  <data name="ArrPageTitle" xml:space="preserve">
+    <value>JellyPlay *arr bridge</value>
+  </data>
+  <data name="ArrPageDescription" xml:space="preserve">
+    <value>Sonarr, Radarr, Bazarr and Shoko instances the plugin brokers for clients. API keys are encrypted at rest and never leave the server; clients reach the instances through the plugin proxy and keep their direct connections as fallback.</value>
+  </data>
+  <data name="ArrBackToConfig" xml:space="preserve">
+    <value>Back to JellyPlay configuration</value>
+  </data>
+  <data name="ArrSectionServers" xml:space="preserve">
+    <value>Servers</value>
+  </data>
+  <data name="ArrServersDescription" xml:space="preserve">
+    <value>Instances clients should prefer over their own direct connections. Editing with a blank API key keeps the stored key.</value>
+  </data>
+  <data name="ArrColKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="ArrColName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ArrColBaseUrl" xml:space="preserve">
+    <value>Base URL</value>
+  </data>
+  <data name="ArrColEnabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="ArrColApiKey" xml:space="preserve">
+    <value>Key set</value>
+  </data>
+  <data name="ArrServersEmpty" xml:space="preserve">
+    <value>No *arr instances configured yet.</value>
+  </data>
+  <data name="ArrNewServer" xml:space="preserve">
+    <value>Add server</value>
+  </data>
+  <data name="ArrEditServerTitle" xml:space="preserve">
+    <value>Edit server</value>
+  </data>
+  <data name="ArrFieldKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="ArrFieldName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ArrFieldBaseUrl" xml:space="preserve">
+    <value>Base URL</value>
+  </data>
+  <data name="ArrFieldApiKey" xml:space="preserve">
+    <value>API key</value>
+  </data>
+  <data name="ArrFieldEnabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="ArrSaveServer" xml:space="preserve">
+    <value>Save server</value>
+  </data>
+  <data name="ArrSectionMappings" xml:space="preserve">
+    <value>Path mappings</value>
+  </data>
+  <data name="ArrMappingsDescription" xml:space="preserve">
+    <value>Per-instance translations between Jellyfin library paths and the paths the *arr instance sees, so HD and 4K copies stored under different roots are told apart.</value>
+  </data>
+  <data name="ArrColServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="ArrColJellyfinPath" xml:space="preserve">
+    <value>Jellyfin path</value>
+  </data>
+  <data name="ArrColArrPath" xml:space="preserve">
+    <value>*arr path</value>
+  </data>
+  <data name="ArrMappingsEmpty" xml:space="preserve">
+    <value>No path mappings yet.</value>
+  </data>
+  <data name="ArrFieldServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="ArrSaveMapping" xml:space="preserve">
+    <value>Add mapping</value>
+  </data>
+  <data name="ArrStateEnabled" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="ArrStateDisabled" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="ArrProbeServer" xml:space="preserve">
+    <value>Probe</value>
+  </data>
+  <data name="ArrEditServer" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="ArrDeleteServer" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ArrDeleteMapping" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ArrMsgSaved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="ArrMsgDeleted" xml:space="preserve">
+    <value>Deleted.</value>
+  </data>
+  <data name="ArrMsgProbeOk" xml:space="preserve">
+    <value>Reachable (HTTP {0}).</value>
+  </data>
+  <data name="ArrMsgProbeFail" xml:space="preserve">
+    <value>Unreachable.</value>
+  </data>
+  <data name="MaintenanceOpen" xml:space="preserve">
+    <value>Open maintenance mode (manual &amp; daily windows, journaled account locks)</value>
+  </data>
+  <data name="MaintenancePageTitle" xml:space="preserve">
+    <value>JellyPlay maintenance mode</value>
+  </data>
+  <data name="MaintenancePageDescription" xml:space="preserve">
+    <value>Scheduled or manual windows during which non-admin accounts lock. Pre-lock account state is journaled in the plugin database and always restored when the window ends — including after a server crash. Administrators never lock.</value>
+  </data>
+  <data name="MaintenanceSectionWindow" xml:space="preserve">
+    <value>Window</value>
+  </data>
+  <data name="MaintenanceFieldEnabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="MaintenanceFieldMode" xml:space="preserve">
+    <value>Mode</value>
+  </data>
+  <data name="MaintenanceModeManual" xml:space="preserve">
+    <value>Manual (until a time)</value>
+  </data>
+  <data name="MaintenanceModeDaily" xml:space="preserve">
+    <value>Daily window</value>
+  </data>
+  <data name="MaintenanceFieldLockMode" xml:space="preserve">
+    <value>Lock</value>
+  </data>
+  <data name="MaintenanceLockBoth" xml:space="preserve">
+    <value>Accounts + remote access</value>
+  </data>
+  <data name="MaintenanceLockAccounts" xml:space="preserve">
+    <value>Accounts only</value>
+  </data>
+  <data name="MaintenanceLockRemote" xml:space="preserve">
+    <value>Remote access only</value>
+  </data>
+  <data name="MaintenanceFieldMessage" xml:space="preserve">
+    <value>Message (supports {countdown} and {ends_at})</value>
+  </data>
+  <data name="MaintenanceFieldEndsAt" xml:space="preserve">
+    <value>Ends at (manual)</value>
+  </data>
+  <data name="MaintenanceFieldDailyStart" xml:space="preserve">
+    <value>Daily from</value>
+  </data>
+  <data name="MaintenanceFieldDailyEnd" xml:space="preserve">
+    <value>Daily until</value>
+  </data>
+  <data name="MaintenanceFieldUsers" xml:space="preserve">
+    <value>Target user ids (comma-separated, blank = all non-admins)</value>
+  </data>
+  <data name="MaintenanceSave" xml:space="preserve">
+    <value>Save window</value>
+  </data>
+  <data name="MaintenanceClear" xml:space="preserve">
+    <value>Clear &amp; restore accounts</value>
+  </data>
+  <data name="MaintenanceStateActive" xml:space="preserve">
+    <value>Maintenance active</value>
+  </data>
+  <data name="MaintenanceStateInactive" xml:space="preserve">
+    <value>No maintenance window is active</value>
+  </data>
+  <data name="MaintenanceStateLocked" xml:space="preserve">
+    <value>{0} accounts locked</value>
+  </data>
+  <data name="MaintenanceSaved" xml:space="preserve">
+    <value>Maintenance window saved</value>
+  </data>
+  <data name="MaintenanceCleared" xml:space="preserve">
+    <value>Maintenance cleared — accounts restored</value>
+  </data>
+  <data name="MaintenanceLoadFailed" xml:space="preserve">
+    <value>Could not load maintenance state</value>
+  </data>
+  <data name="MaintenanceSaveFailed" xml:space="preserve">
+    <value>Could not save the maintenance window</value>
+  </data>
+  <data name="MaintenanceClearFailed" xml:space="preserve">
+    <value>Could not clear maintenance</value>
+  </data>
+  <data name="TagCachePageTitle" xml:space="preserve">
+    <value>JellyPlay media tags</value>
+  </data>
+  <data name="TagCachePageDescription" xml:space="preserve">
+    <value>Server-computed poster-tag payloads for every library item (quality, genre, language, ratings, awards, status, logos, custom rules). Clients merge these deltas into a local store and render them with zero per-card queries; when this feature is off, clients compute a local subset themselves.</value>
+  </data>
+  <data name="TagCacheRebuild" xml:space="preserve">
+    <value>Rebuild full tag cache</value>
+  </data>
+  <data name="TagCacheStats" xml:space="preserve">
+    <value>Cache head revision, filter revision, admin look overrides</value>
+  </data>
+  <data name="TagCacheStatsValues" xml:space="preserve">
+    <value>{0} / {1} / {2}</value>
+  </data>
+  <data name="TagCacheRebuilt" xml:space="preserve">
+    <value>Tag cache rebuilt: {0} entries</value>
+  </data>
+  <data name="TagCacheRebuildFailed" xml:space="preserve">
+    <value>Tag cache rebuild failed</value>
+  </data>
+  <data name="TagCacheLoadFailed" xml:space="preserve">
+    <value>Could not load tag cache state</value>
+  </data>
+  <data name="TagsOpen" xml:space="preserve">
+    <value>Open media tags (server tag cache, look overrides, rebuild)</value>
+  </data>
+  <data name="BrandingOpen" xml:space="preserve">
+    <value>Open branding (custom logo, splash &amp; server name)</value>
+  </data>
+  <data name="BrandingPageTitle" xml:space="preserve">
+    <value>JellyPlay branding</value>
+  </data>
+  <data name="BrandingPageDescription" xml:space="preserve">
+    <value>Custom server logo, splash and banner shown by JellyPlay clients (login, home header). Assets are proxied same-origin at /jellyplay/branding/assets/&lt;slot&gt;.</value>
+  </data>
+  <data name="BrandingEnabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="BrandingLogo" xml:space="preserve">
+    <value>Logo URL</value>
+  </data>
+  <data name="BrandingSplash" xml:space="preserve">
+    <value>Splash URL</value>
+  </data>
+  <data name="BrandingBanner" xml:space="preserve">
+    <value>Banner URL</value>
+  </data>
+  <data name="BrandingServerName" xml:space="preserve">
+    <value>Server name override</value>
+  </data>
+  <data name="BrandingSave" xml:space="preserve">
+    <value>Save branding</value>
+  </data>
+  <data name="CacheInvalidate" xml:space="preserve">
+    <value>Clear all client caches</value>
+  </data>
+  <data name="BrandingStateOn" xml:space="preserve">
+    <value>Branding is enabled</value>
+  </data>
+  <data name="BrandingStateOff" xml:space="preserve">
+    <value>Branding is off</value>
+  </data>
+  <data name="BrandingSaved" xml:space="preserve">
+    <value>Branding saved</value>
+  </data>
+  <data name="BrandingSaveFailed" xml:space="preserve">
+    <value>Could not save branding</value>
+  </data>
+  <data name="BrandingLoadFailed" xml:space="preserve">
+    <value>Could not load branding</value>
+  </data>
+  <data name="CacheInvalidated" xml:space="preserve">
+    <value>Client caches cleared (epoch {0})</value>
+  </data>
+  <data name="CacheInvalidateFailed" xml:space="preserve">
+    <value>Could not clear client caches</value>
+  </data>
 </root>

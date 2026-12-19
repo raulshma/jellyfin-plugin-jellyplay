@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>JellyPlay media tags</title>
+</head>
+<body>
+    <div data-role="page" id="jellyplayTagsPage" class="page type-interior jellyplayTagsPage">
+        <div data-role="content">
+            <div class="content-primary">
+                <div class="verticalSection">
+                    <h2 class="sectionTitle" data-i18n="TagCachePageTitle">JellyPlay media tags</h2>
+                    <p class="sectionDescription" data-i18n="TagCachePageDescription">Server-computed poster-tag payloads for every library item (quality, genre, language, ratings, awards, status, logos, custom rules). Clients merge these deltas into a local store and render them with zero per-card queries; when this feature is off, clients compute a local subset themselves.</p>
+                    <p><a is="emby-linkbutton" class="raised emby-button" href="#/configurationpage?name=JellyPlay"><span data-i18n="ArrBackToConfig">Back to JellyPlay configuration</span></a></p>
+                    <p class="sectionDescription" id="jellyplayTagCacheState"></p>
+                    <button is="emby-button" type="button" id="jellyplayTagCacheRebuild" class="raised emby-button"><span data-i18n="TagCacheRebuild">Rebuild full tag cache</span></button>
+                </div>
+            </div>
+        </div>
+        <!-- Bump v whenever tags.js changes: the config page endpoints send no
+             cache headers, so browsers would otherwise keep running stale JS. -->
+        <script type="text/javascript" src="configurationpage?name=JellyPlayCommon.js&amp;v=1"></script>
+        <script type="text/javascript" src="configurationpage?name=JellyPlayTags.js&amp;v=1"></script>
+    </div>
+</body>
+</html>

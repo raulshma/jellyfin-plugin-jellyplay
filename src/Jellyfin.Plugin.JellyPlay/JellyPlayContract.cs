@@ -39,5 +39,23 @@ public static class JellyPlayContract
         public const string Transcodes = "transcodes";
         public const string Push = "push";
         public const string Analytics = "analytics";
+        public const string ArrBridge = "arr-bridge";
+        public const string Shoko = "shoko";
+        public const string SpoilerGuard = "spoiler-guard";
+        public const string HiddenContent = "hidden-content";
+        public const string VideoBookmarks = "video-bookmarks";
+        public const string UserReviews = "user-reviews";
+        public const string ActivityFeed = "activity-feed";
+        public const string MaintenanceMode = "maintenance-mode";
+        public const string SeerrAutomations = "seerr-automations";
+        public const string TagCache = "tag-cache";
+        public const string CatchUp = "catch-up";
+        public const string Dtdd = "dtdd";
+        public const string WikidataAwards = "wikidata-awards";
+        public const string AniListReviews = "anilist-reviews";
+        public const string Translation = "translation";
+        public const string LeavingSoon = "leaving-soon";
+        public const string Branding = "branding";
+        public const string UsageStats = "usage-stats";
     }
 }

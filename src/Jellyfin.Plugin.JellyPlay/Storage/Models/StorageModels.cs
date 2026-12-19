@@ -282,3 +282,275 @@ public sealed record PlaybackTopItemRow(
     string ItemType,
     long Plays,
     long PlaySeconds);
+
+/// <summary>
+/// One *arr-bridge server row (schema v10): a Sonarr/Radarr/Bazarr/Shoko
+/// instance the plugin brokers for clients. <see cref="ApiKeyEnc"/> is the
+/// SecretBox AES-GCM payload of the API key (bare UTF-8 only when the key box
+/// was inert at save time); it never crosses the wire — public projections
+/// carry <c>HasApiKey</c> instead.
+/// </summary>
+public sealed record ArrServerRow(
+    long Id,
+    string Kind,
+    string Name,
+    string BaseUrl,
+    byte[]? ApiKeyEnc,
+    bool Enabled,
+    long CreatedAt,
+    long UpdatedAt);
+
+/// <summary>
+/// One per-instance path mapping (schema v10): the Jellyfin library path a
+/// file lives under ↔ the path the owning *arr instance sees. Clients fold
+/// these to distinguish HD vs 4K copies stored under different roots.
+/// </summary>
+public sealed record ArrPathMappingRow(
+    long Id,
+    long ServerId,
+    string JellyfinPath,
+    string ArrPath,
+    long CreatedAt,
+    long UpdatedAt);
+
+/// <summary>
+/// One Spoiler Guard protection row (schema v11): the caller protected one
+/// item (a Series, Movie or Collection) from spoilers. TmdbId/TvdbId ride
+/// along so a protected item keeps matching after a library replacement
+/// re-ids it; <see cref="Enabled"/> is the per-row master switch (a disabled
+/// row is the user's "off for this title" without losing the intent).
+/// </summary>
+public sealed record SpoilerGuardRow(
+    string UserId,
+    string ItemId,
+    string Kind,
+    string? TmdbId,
+    string? TvdbId,
+    bool Enabled,
+    long CreatedAt,
+    long UpdatedAt);
+
+/// <summary>
+/// One Spoiler Guard pending pre-arm (schema v11): a Seerr-side "Enable
+/// Spoiler Guard" recorded before the item exists in Jellyfin, keyed by
+/// provider id + media type. Auto-promotes into <see cref="SpoilerGuardRow"/>
+/// when the item arrives; the store caps rows per user (500, oldest evicted).
+/// </summary>
+public sealed record SpoilerPendingRow(
+    string UserId,
+    string ProviderKey,
+    string MediaType,
+    string? Title,
+    long CreatedAt);
+
+/// <summary>
+/// One per-user Spoiler Guard category override (schema v11): whether the
+/// category is revealed for this user despite admin protection. Categories:
+/// descriptions, episodeTitles, seasonTitles, chapterTitles, cast, ratings,
+/// airDates, tags, reviews, seekPreviews, seasonPosters — plus the
+/// advanced-mode reveal scope ("advancedNextEpisode").
+/// </summary>
+public sealed record SpoilerOverrideRow(
+    string UserId,
+    string Category,
+    bool Reveal,
+    long UpdatedAt);
+
+/// <summary>
+/// One hidden-content row (schema v12): an item (or person) the user hid,
+/// either globally or for one surface scope. TargetType is descriptive
+/// (movie|series|season|episode|person|collection|library|playlist|item);
+/// matching is by ItemId (and SeriesId for children) regardless of type.
+/// The legacy "item" spelling covers ids migrated from client-local sets
+/// whose type was never recorded.
+/// </summary>
+public sealed record HiddenContentRow(
+    string UserId,
+    string ItemId,
+    string TargetType,
+    string Scope,
+    string? SeriesId,
+    long CreatedAt);
+
+/// <summary>
+/// One video bookmark (schema v13): a labelled playback position on one
+/// item, with provider-id + season/episode coordinates so it survives a
+/// library replacement (the fallback match) until re-linked. TimestampTicks
+/// is the Jellyfin tick space (100ns). Label is capped at 100 chars.
+/// </summary>
+public sealed record VideoBookmarkRow(
+    string Id,
+    string UserId,
+    string ItemId,
+    long TimestampTicks,
+    string Label,
+    string? TmdbId,
+    string? TvdbId,
+    int? SeasonNumber,
+    int? EpisodeNumber,
+    long CreatedAt,
+    long UpdatedAt);
+
+/// <summary>
+/// One household review (schema v14): one per (user, item). Rating is
+/// 1.0–5.0 in 0.5 steps (null = text-only); Body ≤ 2,000 chars (may be
+/// empty for rating-only rows).
+/// </summary>
+public sealed record UserReviewRow(
+    string Id,
+    string UserId,
+    string ItemId,
+    double? Rating,
+    string Body,
+    long CreatedAt,
+    long UpdatedAt);
+
+/// <summary>
+/// One household activity row (schema v14): watched (stop ≥5%), favorited,
+/// or reviewed sightings across the household. Detail carries the review
+/// rating where relevant.
+/// </summary>
+public sealed record ActivityFeedRow(
+    long Id,
+    string UserId,
+    string ItemId,
+    string ItemName,
+    string Kind,
+    string? Detail,
+    long Ts);
+
+/// <summary>
+/// The single maintenance window row (schema v15): Mode manual|daily;
+/// manual ends at EndsAt (0 = open-ended), daily runs
+/// [DailyStartMinute, DailyEndMinute) local minutes (may cross midnight).
+/// LockMode: accounts | remote | both. UserIdsJson empty = all non-admins.
+/// </summary>
+public sealed record MaintenanceStateRow(
+    bool Enabled,
+    string Mode,
+    string Message,
+    long EndsAt,
+    int DailyStartMinute,
+    int DailyEndMinute,
+    string LockMode,
+    string UserIdsJson,
+    long UpdatedAt);
+
+/// <summary>
+/// One crash-recovery journal row (schema v15): the target's pre-lock
+/// policy facts. Written before any lock applies; consumed (and deleted)
+/// by the matching restore — a restart with rows present and no active
+/// window restores from here, so a crash mid-window never strands users.
+/// </summary>
+public sealed record MaintenanceLockRow(
+    string UserId,
+    bool WasDisabled,
+    bool WasRemoteEnabled,
+    long LockedAt);
+
+/// <summary>
+/// One watchlist-sync retention row (schema v16): proof a key was synced
+/// from <see cref="Source"/> ("seerr"|"jellyfin") for a user, so a policy
+/// removal on one side does not flap back as an add from the other.
+/// </summary>
+public sealed record WatchlistRetentionRow(
+    string UserId,
+    string ItemKey,
+    string Source,
+    long Ts);
+
+/// <summary>
+/// One precomputed tag-cache entry (schema v17): the serialized
+/// <c>TagCacheEntryDto</c> payload for one library item. Revision is the
+/// unix-ms build stamp clients use as their incremental-delta cursor.
+/// </summary>
+public sealed record TagCacheRow(
+    string ItemId,
+    string Type,
+    string? TmdbId,
+    string? SeriesId,
+    string PayloadJson,
+    long Revision,
+    long UpdatedAt);
+
+/// <summary>
+/// One admin per-item tag-look override (schema v17): Scope "item" pins
+/// this item's look; "series" pins the look for the whole series subtree.
+/// </summary>
+public sealed record TagLookOverrideRow(
+    string ItemId,
+    string Scope,
+    string LookJson,
+    long UpdatedAt,
+    string UpdatedBy);
+
+/// <summary>
+/// One Matroska/container language probe result (schema v17), keyed by the
+/// SHA-256 of the file path and validated against the file's last-write
+/// ticks so replaced files re-probe.
+/// </summary>
+/// <summary>
+/// One Catch Up deck-action row (schema v18): Action is
+/// watched | dismissed | watchlisted; undo deletes the caller's newest row.
+/// </summary>
+public sealed record CatchUpLogRow(
+    long Id,
+    string UserId,
+    string ItemId,
+    string ItemName,
+    string Action,
+    long Ts);
+
+/// <summary>
+/// One DoesTheDogDie cache row (schema v19): Found/Confirmed gate the
+/// 30d/14d/1h freshness windows; TopicsJson is [{id,name,yes,no}].
+/// </summary>
+public sealed record DtddCacheRow(
+    string MediaType,
+    string TmdbId,
+    bool Found,
+    bool Confirmed,
+    int? ItemId,
+    string Name,
+    string TopicsJson,
+    long FetchedAt);
+
+/// <summary>One cached Wikidata awards payload (schema v20); Found=0 = confirmed miss.</summary>
+public sealed record WikidataAwardsCacheRow(
+    string CacheKey,
+    bool Found,
+    string PayloadJson,
+    long FetchedAt);
+
+/// <summary>One leaving-soon snapshot row (schema v22).</summary>
+public sealed record LeavingSoonEntryRow(
+    string ProviderKey,
+    string CandidateKey,
+    string? ExternalId,
+    string ItemKey,
+    string? JellyfinItemId,
+    string Title,
+    long LeavesAt,
+    long SizeBytes,
+    long UpdatedAt);
+
+/// <summary>The branding singleton row (schema v23).</summary>
+public sealed record BrandingStateRow(
+    bool Enabled,
+    string LogoUrl,
+    string SplashUrl,
+    string BannerUrl,
+    string ServerName,
+    long UpdatedAt);
+
+/// <summary>One daily usage counter row (schema v23).</summary>
+public sealed record UsageCounterRow(string EventName, string Day, long Count);
+
+public sealed record MatroskaLanguageRow(
+    string PathHash,
+    string Path,
+    string AudioLanguagesJson,
+    string SubtitleLanguagesJson,
+    string SdhLanguagesJson,
+    long FileTicks,
+    long UpdatedAt);

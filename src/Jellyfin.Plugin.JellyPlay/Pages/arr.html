@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>JellyPlay *arr bridge</title>
+</head>
+<body>
+    <div data-role="page" id="jellyplayArrPage" class="page type-interior jellyplayArrPage">
+        <div data-role="content">
+            <div class="content-primary">
+                <div class="verticalSection">
+                    <h2 class="sectionTitle" data-i18n="ArrPageTitle">JellyPlay *arr bridge</h2>
+                    <p class="sectionDescription" data-i18n="ArrPageDescription">Sonarr, Radarr, Bazarr and Shoko instances the plugin brokers for clients. API keys are encrypted at rest and never leave the server; clients reach the instances through the plugin proxy and keep their direct connections as fallback.</p>
+                    <p><a is="emby-linkbutton" class="raised emby-button" href="#/configurationpage?name=JellyPlay"><span data-i18n="ArrBackToConfig">Back to JellyPlay configuration</span></a></p>
+                </div>
+
+                <div class="verticalSection" style="margin-top:2em">
+                    <h3 class="sectionTitle" data-i18n="ArrSectionServers">Servers</h3>
+                    <p class="sectionDescription" data-i18n="ArrServersDescription">Instances clients should prefer over their own direct connections. Editing with a blank API key keeps the stored key.</p>
+                    <div class="jellyplay-table-wrap">
+                        <table class="detailTable">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="ArrColKind">Kind</th>
+                                    <th data-i18n="ArrColName">Name</th>
+                                    <th data-i18n="ArrColBaseUrl">Base URL</th>
+                                    <th data-i18n="ArrColEnabled">Enabled</th>
+                                    <th data-i18n="ArrColApiKey">Key set</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="jellyplayArrServerBody"></tbody>
+                        </table>
+                        <p class="sectionDescription" id="jellyplayArrServerEmpty" data-i18n="ArrServersEmpty">No *arr instances configured yet.</p>
+                    </div>
+
+                    <h4 class="sectionTitle" id="jellyplayArrServerFormTitle" data-i18n="ArrNewServer">Add server</h4>
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:1em">
+                        <div class="jellyplay-field narrow">
+                            <label class="jellyplay-field-label" for="jellyplayArrKind" data-i18n="ArrFieldKind">Kind</label>
+                            <select id="jellyplayArrKind" class="emby-select">
+                                <option value="sonarr">Sonarr</option>
+                                <option value="radarr">Radarr</option>
+                                <option value="bazarr">Bazarr</option>
+                                <option value="shoko">Shoko</option>
+                            </select>
+                        </div>
+                        <div class="jellyplay-field">
+                            <label class="jellyplay-field-label" for="jellyplayArrName" data-i18n="ArrFieldName">Name</label>
+                            <input id="jellyplayArrName" class="emby-input" type="text" />
+                        </div>
+                        <div class="jellyplay-field" style="flex:1 1 260px">
+                            <label class="jellyplay-field-label" for="jellyplayArrBaseUrl" data-i18n="ArrFieldBaseUrl">Base URL</label>
+                            <input id="jellyplayArrBaseUrl" class="emby-input" type="text" placeholder="http://localhost:8989" />
+                        </div>
+                        <div class="jellyplay-field">
+                            <label class="jellyplay-field-label" for="jellyplayArrApiKey" data-i18n="ArrFieldApiKey">API key</label>
+                            <input id="jellyplayArrApiKey" class="emby-input" type="password" autocomplete="off" />
+                        </div>
+                        <label style="display:flex;align-items:center;gap:6px">
+                            <input id="jellyplayArrEnabled" type="checkbox" checked />
+                            <span data-i18n="ArrFieldEnabled">Enabled</span>
+                        </label>
+                        <button is="emby-button" type="button" id="jellyplayArrServerSave" class="raised button-submit emby-button"><span data-i18n="ArrSaveServer">Save server</span></button>
+                        <button is="emby-button" type="button" id="jellyplayArrServerReset" class="raised emby-button"><span data-i18n="ArrNewServer">Add server</span></button>
+                    </div>
+                </div>
+
+                <div class="verticalSection" style="margin-top:2em">
+                    <h3 class="sectionTitle" data-i18n="ArrSectionMappings">Path mappings</h3>
+                    <p class="sectionDescription" data-i18n="ArrMappingsDescription">Per-instance translations between Jellyfin library paths and the paths the *arr instance sees, so HD and 4K copies stored under different roots are told apart.</p>
+                    <div class="jellyplay-table-wrap">
+                        <table class="detailTable">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="ArrColServer">Server</th>
+                                    <th data-i18n="ArrColJellyfinPath">Jellyfin path</th>
+                                    <th data-i18n="ArrColArrPath">*arr path</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="jellyplayArrMappingBody"></tbody>
+                        </table>
+                        <p class="sectionDescription" id="jellyplayArrMappingEmpty" data-i18n="ArrMappingsEmpty">No path mappings yet.</p>
+                    </div>
+
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:1em">
+                        <div class="jellyplay-field narrow">
+                            <label class="jellyplay-field-label" for="jellyplayArrMappingServer" data-i18n="ArrFieldServer">Server</label>
+                            <select id="jellyplayArrMappingServer" class="emby-select"></select>
+                        </div>
+                        <div class="jellyplay-field" style="flex:1 1 220px">
+                            <label class="jellyplay-field-label" for="jellyplayArrJellyfinPath" data-i18n="ArrColJellyfinPath">Jellyfin path</label>
+                            <input id="jellyplayArrJellyfinPath" class="emby-input" type="text" placeholder="/media/anime" />
+                        </div>
+                        <div class="jellyplay-field" style="flex:1 1 220px">
+                            <label class="jellyplay-field-label" for="jellyplayArrArrPath" data-i18n="ArrColArrPath">*arr path</label>
+                            <input id="jellyplayArrArrPath" class="emby-input" type="text" placeholder="/tv" />
+                        </div>
+                        <button is="emby-button" type="button" id="jellyplayArrMappingSave" class="raised button-submit emby-button"><span data-i18n="ArrSaveMapping">Add mapping</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Bump v whenever arr.js changes: the config page endpoints send no
+             cache headers, so browsers would otherwise keep running stale JS. -->
+        <script type="text/javascript" src="configurationpage?name=JellyPlayCommon.js&amp;v=1"></script>
+        <script type="text/javascript" src="configurationpage?name=JellyPlayArr.js&amp;v=1"></script>
+    </div>
+</body>
+</html>

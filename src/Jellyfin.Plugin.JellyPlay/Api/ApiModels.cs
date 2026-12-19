@@ -3,6 +3,34 @@ using System.Text.Json;
 
 namespace Jellyfin.Plugin.JellyPlay.Api;
 
+/// <summary>Create/update body for one *arr-bridge server. Id 0/absent creates; a blank ApiKey on update keeps the stored key.</summary>
+public sealed class ArrServerRequest
+{
+    public long Id { get; set; }
+
+    public string Kind { get; set; } = string.Empty;
+
+    public string Name { get; set; } = string.Empty;
+
+    public string BaseUrl { get; set; } = string.Empty;
+
+    public string? ApiKey { get; set; }
+
+    public bool Enabled { get; set; } = true;
+}
+
+/// <summary>Create/update body for one per-instance path mapping (Jellyfin path ↔ *arr path).</summary>
+public sealed class ArrPathMappingRequest
+{
+    public long Id { get; set; }
+
+    public long ServerId { get; set; }
+
+    public string JellyfinPath { get; set; } = string.Empty;
+
+    public string ArrPath { get; set; } = string.Empty;
+}
+
 public sealed record CapabilitiesResponse(
     int ContractVersion,
     string PluginVersion,
@@ -524,3 +552,508 @@ public sealed record AnalyticsMeTotals(
     long PlaySeconds,
     long TranscodeSeconds,
     long UniqueItems);
+
+// ---------------------------------------------------------------------------
+// Spoiler Guard (GET/POST jellyplay/spoiler/*)
+// ---------------------------------------------------------------------------
+
+/// <summary>One protection row as clients see it (kind: series|movie|collection).</summary>
+public sealed record SpoilerGuardDto(
+    string ItemId,
+    string Kind,
+    string? TmdbId,
+    string? TvdbId,
+    bool Enabled,
+    long CreatedAt,
+    long UpdatedAt);
+
+/// <summary>Create/update body for one protection. ItemId is required; provider ids ride along for replacement matching.</summary>
+public sealed class SpoilerGuardRequest
+{
+    public string ItemId { get; set; } = string.Empty;
+
+    public string Kind { get; set; } = string.Empty;
+
+    public string? TmdbId { get; set; }
+
+    public string? TvdbId { get; set; }
+
+    /// <summary>Absent = enabled (protecting is the route's verb).</summary>
+    public bool? Enabled { get; set; }
+}
+
+/// <summary>One pending Seerr pre-arm as clients see it.</summary>
+public sealed record SpoilerPendingDto(
+    string ProviderKey,
+    string MediaType,
+    string? Title,
+    long CreatedAt);
+
+/// <summary>Seerr-side pre-arm body: provider ids + media type key the pending row.</summary>
+public sealed class SpoilerPendingRequest
+{
+    public string MediaType { get; set; } = string.Empty;
+
+    public string? TmdbId { get; set; }
+
+    public string? TvdbId { get; set; }
+
+    public string? Title { get; set; }
+}
+
+/// <summary>One per-user category override as clients see it.</summary>
+public sealed record SpoilerOverrideDto(string Category, bool Reveal, long UpdatedAt);
+
+/// <summary>Category reveal/conceal body (category is contract — unknown keys reject 400).</summary>
+public sealed class SpoilerOverrideRequest
+{
+    public string Category { get; set; } = string.Empty;
+
+    public bool Reveal { get; set; }
+}
+
+// ---------------------------------------------------------------------------
+// Hidden Content (GET/POST/DELETE jellyplay/hidden*)
+// ---------------------------------------------------------------------------
+
+/// <summary>One hidden-content row as clients see it.</summary>
+public sealed record HiddenContentDto(
+    string ItemId,
+    string TargetType,
+    string Scope,
+    string? SeriesId,
+    long CreatedAt);
+
+/// <summary>Hide body: item + descriptive target type + optional scope (default global) + parent series for children.</summary>
+public sealed class HiddenContentRequest
+{
+    public string ItemId { get; set; } = string.Empty;
+
+    public string TargetType { get; set; } = string.Empty;
+
+    public string? Scope { get; set; }
+
+    public string? SeriesId { get; set; }
+}
+
+/// <summary>Clear body: optional scope (absent = every scope).</summary>
+public sealed class HiddenClearRequest
+{
+    public string? Scope { get; set; }
+}
+
+// ---------------------------------------------------------------------------
+// Video bookmarks (GET/POST/DELETE jellyplay/video-bookmarks*)
+// ---------------------------------------------------------------------------
+
+/// <summary>One video bookmark as clients see it (matchKind: exact | provider).</summary>
+public sealed record VideoBookmarkDto(
+    string Id,
+    string ItemId,
+    long TimestampTicks,
+    string Label,
+    string? TmdbId,
+    string? TvdbId,
+    int? SeasonNumber,
+    int? EpisodeNumber,
+    string MatchKind,
+    long CreatedAt,
+    long UpdatedAt);
+
+/// <summary>Create/update body for one video bookmark (Id absent creates).</summary>
+public sealed class VideoBookmarkRequest
+{
+    public string? Id { get; set; }
+
+    public string ItemId { get; set; } = string.Empty;
+
+    public long TimestampTicks { get; set; }
+
+    public string Label { get; set; } = string.Empty;
+
+    public string? TmdbId { get; set; }
+
+    public string? TvdbId { get; set; }
+
+    public int? SeasonNumber { get; set; }
+
+    public int? EpisodeNumber { get; set; }
+}
+
+/// <summary>Merge-duplicates body: the duplicate ids (earliest-created survives).</summary>
+public sealed class VideoBookmarkMergeRequest
+{
+    public List<string> Ids { get; set; } = new();
+}
+
+/// <summary>Batch-offset body: explicit ids, or every bookmark of one item, shifted by deltaTicks.</summary>
+public sealed class VideoBookmarkOffsetRequest
+{
+    public List<string> Ids { get; set; } = new();
+
+    public string? ItemId { get; set; }
+
+    public long DeltaTicks { get; set; }
+}
+
+/// <summary>Orphan-recovery body: the replacement item the bookmark re-links to.</summary>
+public sealed class VideoBookmarkRelinkRequest
+{
+    public string ItemId { get; set; } = string.Empty;
+
+    public string? TmdbId { get; set; }
+
+    public string? TvdbId { get; set; }
+}
+
+// ---------------------------------------------------------------------------
+// Household reviews & activity feed (jellyplay/reviews*, jellyplay/activity)
+// ---------------------------------------------------------------------------
+
+/// <summary>One household review as clients see it (rating 1.0–5.0 by 0.5, null = text-only).</summary>
+public sealed record UserReviewDto(
+    string Id,
+    string UserId,
+    string UserName,
+    string ItemId,
+    double? Rating,
+    string Body,
+    long CreatedAt,
+    long UpdatedAt,
+    bool Mine = false);
+
+/// <summary>Review write body: rating and/or body (both absent rejects 400).</summary>
+public sealed class UserReviewRequest
+{
+    public string ItemId { get; set; } = string.Empty;
+
+    public double? Rating { get; set; }
+
+    public string? Body { get; set; }
+}
+
+/// <summary>One activity-feed sighting as clients see it.</summary>
+public sealed record ActivityEntryDto(
+    long Id,
+    string UserId,
+    string UserName,
+    string ItemId,
+    string ItemName,
+    string Kind,
+    string? Detail,
+    long Ts);
+
+// ---------------------------------------------------------------------------
+// Maintenance Mode (jellyplay/maintenance*)
+// ---------------------------------------------------------------------------
+
+/// <summary>The evaluated maintenance state as clients see it (message already rendered).</summary>
+public sealed record MaintenanceStateDto(
+    bool Active,
+    string Mode,
+    string Message,
+    long? EndsAt,
+    int? DailyStartMinute,
+    int? DailyEndMinute,
+    string? LockMode,
+    int LockedCount);
+
+/// <summary>One permission-audit row: Jellyfin admin-ness vs the linked Seerr account.</summary>
+public sealed record SeerrPermissionAuditEntry(
+    string JellyfinUserId,
+    string JellyfinUsername,
+    bool JellyfinIsAdmin,
+    bool HasSeerrAccount,
+    string? SeerrUsername,
+    int? SeerrPermissions,
+    bool Mismatch);
+
+/// <summary>Admin window write body. EndsAt 0/absent = open-ended (manual); daily fields are local minutes-of-day.</summary>
+public sealed class MaintenanceRequest
+{
+    public bool Enabled { get; set; }
+
+    public string Mode { get; set; } = "manual";
+
+    public string? Message { get; set; }
+
+    public long? EndsAt { get; set; }
+
+    public int? DailyStartMinute { get; set; }
+
+    public int? DailyEndMinute { get; set; }
+
+    public string? LockMode { get; set; }
+
+    public List<string>? UserIds { get; set; }
+}
+
+// ---------------------------------------------------------------------------
+// Extended media tags (jellyplay/tag-cache*)
+// ---------------------------------------------------------------------------
+
+/// <summary>One named-rating chip fact (community/critic/MDBList sources + household average) in its native scale.</summary>
+public sealed record TagNamedRatingDto(string Source, double Value, int ScaleMax, int? Votes);
+
+/// <summary>One logo-tag fact: a network, studio or streaming-provider display name.</summary>
+public sealed record TagLogoDto(string Label, string Kind);
+
+/// <summary>Quality-group stream facts for one item (selected or aggregated version).</summary>
+public sealed record TagStreamFactsDto(
+    string? Resolution,
+    bool Interlaced,
+    string? Source,
+    string? Edition,
+    int Versions,
+    IReadOnlyList<string> VideoCodecs,
+    IReadOnlyList<string> HdrFormats,
+    IReadOnlyList<string> AudioCodecs,
+    long? RuntimeTicks,
+    string? AspectRatio,
+    double? FrameRate,
+    long? BitrateBps,
+    bool Is3D,
+    bool MixedQuality);
+
+/// <summary>People-tag facts for a Person item (age/death/birthplace); null for media items.</summary>
+public sealed record TagPeopleDto(
+    int? Age,
+    long? DeathDate,
+    string? BirthPlace,
+    int? AgeAtRelease);
+
+/// <summary>Leaving-soon fact (status tier 1), populated by the leaving-soon refresh.</summary>
+public sealed record TagLeavingDto(long LeavesAt, string ProviderKey);
+
+/// <summary>
+/// One precomputed tag-cache entry: every tag group for one item in one
+/// payload, so clients render poster overlays with zero per-card queries.
+/// </summary>
+public sealed record TagCacheEntryDto(
+    string ItemId,
+    string Type,
+    string? TmdbId,
+    string? SeriesTmdbId,
+    int? SeasonNumber,
+    int? EpisodeNumber,
+    string? SeriesId,
+    string? LibraryId,
+    IReadOnlyList<string> Genres,
+    double? CommunityRating,
+    double? CriticRating,
+    string? OfficialRating,
+    IReadOnlyList<TagNamedRatingDto> NamedRatings,
+    IReadOnlyList<string> Awards,
+    IReadOnlyList<TagLogoDto> Logos,
+    IReadOnlyList<string> AudioLanguages,
+    IReadOnlyList<string> PartialAudioLanguages,
+    IReadOnlyList<string> SubtitleLanguages,
+    IReadOnlyList<string> SdhSubtitleLanguages,
+    TagStreamFactsDto? Stream,
+    string? Status,
+    long? DateCreated,
+    long? PremiereDate,
+    long? LatestEpisodeAdded,
+    long? LatestEpisodeAired,
+    long? NextEpisodePremiere,
+    int? SeasonPremiereSeason,
+    long? SeasonPremiereAired,
+    bool? EpisodeIsLast,
+    IReadOnlyList<string> CustomTags,
+    TagPeopleDto? People,
+    TagLeavingDto? Leaving,
+    string? LookJson,
+    long Revision);
+
+/// <summary>One admin look override as clients/admins see it (scope "item" | "series").</summary>
+public sealed record TagLookOverrideDto(string ItemId, string Scope, string LookJson, long UpdatedAt, string UpdatedBy);
+
+/// <summary>One Catch Up deck-action sighting as clients see it.</summary>
+public sealed record CatchUpEntryDto(
+    long Id,
+    string UserId,
+    string UserName,
+    string ItemId,
+    string ItemName,
+    string Action,
+    long Ts);
+
+/// <summary>One per-user Catch Up summary row (net actions after undos).</summary>
+public sealed record CatchUpUserSummaryDto(
+    string UserId,
+    string UserName,
+    int Watched,
+    int Dismissed,
+    int Watchlisted);
+
+/// <summary>One title-frequency row in a Catch Up top list.</summary>
+public sealed record CatchUpTopTitleDto(string ItemId, string Title, int Count);
+
+/// <summary>Admin Catch Up summary: per-user totals + top-15 titles per action.</summary>
+public sealed record CatchUpSummaryDto(
+    IReadOnlyList<CatchUpUserSummaryDto> Users,
+    IReadOnlyList<CatchUpTopTitleDto> TopWatched,
+    IReadOnlyList<CatchUpTopTitleDto> TopDismissed,
+    IReadOnlyList<CatchUpTopTitleDto> TopWatchlisted);
+
+/// <summary>Catch Up action write body (action: watched | dismissed | watchlisted).</summary>
+public sealed class CatchUpRequest
+{
+    public string ItemId { get; set; } = string.Empty;
+
+    public string Action { get; set; } = string.Empty;
+
+    public string? ItemName { get; set; }
+}
+
+/// <summary>One DoesTheDogDie topic verdict (yes/no community votes).</summary>
+public sealed record DtddTopicDto(int Id, string Name, int Yes, int No)
+{
+    /// <summary>Yes percentage 0–100 (0 when no votes — such topics never reach the wire).</summary>
+    public int YesPercent => Yes + No == 0 ? 0 : (int)Math.Round(Yes * 100.0 / (Yes + No));
+}
+
+/// <summary>Content warnings for one title (found=false with confirmed=true = checked, nothing reported).</summary>
+public sealed record DtddWarningsDto(
+    string MediaType,
+    string TmdbId,
+    bool Found,
+    bool Confirmed,
+    string? Name,
+    IReadOnlyList<DtddTopicDto> Topics);
+
+/// <summary>One catalog topic for the tracked-triggers picker.</summary>
+public sealed record DtddCatalogTopicDto(int Id, string Name, string Category, string Group);
+
+/// <summary>DoesTheDogDie monthly-budget snapshot as last reported by the API headers.</summary>
+public sealed record DtddUsageDto(int? RemainingMonth, int? LimitMonth, long? PausedUntilUnixMs);
+
+/// <summary>One Wikidata award claim (won/nominated, year, recipients or works by lookup kind).</summary>
+public sealed record WikidataAwardDto(
+    string Award,
+    string Result,
+    int? Year,
+    IReadOnlyList<string> Recipients,
+    IReadOnlyList<string> Works);
+
+/// <summary>Awards payload for one title or person (found=false = checked, nothing recorded).</summary>
+public sealed record WikidataAwardsDto(
+    string CacheKey,
+    bool Found,
+    IReadOnlyList<WikidataAwardDto> Awards);
+
+/// <summary>Chart ribbons for one title (RT Certified Fresh + Letterboxd Top 250 rank).</summary>
+public sealed record AwardRibbonsDto(bool CertifiedFresh, int? LetterboxdRank);
+
+/// <summary>One AniList review (body already sanitized server-side).</summary>
+public sealed record AniListReviewDto(
+    string? Author,
+    string? AuthorUrl,
+    string? Summary,
+    string Body,
+    int? Score,
+    int Rating,
+    int RatingAmount,
+    string? CreatedAt,
+    string? Url);
+
+/// <summary>AniList reviews payload for one anime (top 10 by rating).</summary>
+public sealed record AniListReviewsDto(string? SiteUrl, IReadOnlyList<AniListReviewDto> Reviews);
+
+/// <summary>Review translation write body (English source → target language code).</summary>
+public sealed class TranslationRequest
+{
+    public string Text { get; set; } = string.Empty;
+
+    public string Target { get; set; } = string.Empty;
+}
+
+/// <summary>Translation result.</summary>
+public sealed record TranslationResultDto(string Translated, string Target);
+
+/// <summary>One dated removal from the leaving-soon snapshot (soonest first).</summary>
+public sealed record LeavingSoonEntryDto(
+    string ItemKey,
+    string? JellyfinItemId,
+    string Title,
+    long LeavesAt,
+    string ProviderKey,
+    long SizeBytes);
+
+/// <summary>Leaving-soon action body (keep / postpone / request removal by Jellyfin item id).</summary>
+public sealed class LeavingSoonActionRequest
+{
+    public string JellyfinItemId { get; set; } = string.Empty;
+
+    /// <summary>Postpone length in days; null/0 = reset the timer (Maintainerr) / +30d (Reclaimerr ask).</summary>
+    public int? Days { get; set; }
+
+    public string? Reason { get; set; }
+}
+
+/// <summary>Server branding as clients see it (custom logo/splash/name overrides).</summary>
+public sealed record BrandingDto(
+    bool Enabled,
+    string? LogoUrl,
+    string? SplashUrl,
+    string? BannerUrl,
+    string? ServerName);
+
+/// <summary>Branding write body (admin).</summary>
+public sealed class BrandingRequest
+{
+    public bool Enabled { get; set; }
+
+    public string? LogoUrl { get; set; }
+
+    public string? SplashUrl { get; set; }
+
+    public string? BannerUrl { get; set; }
+
+    public string? ServerName { get; set; }
+}
+
+/// <summary>One live session row (non-admin viewers get the remote endpoint redacted).</summary>
+public sealed record ActiveSessionDto(
+    string? UserId,
+    string? UserName,
+    string? DeviceName,
+    string? ClientName,
+    string? ItemId,
+    string? ItemName,
+    string? MediaType,
+    string? PlayMethod,
+    IReadOnlyList<string> TranscodeReasons,
+    int? ProgressPercent,
+    bool IsPaused,
+    string? RemoteEndPoint);
+
+/// <summary>One Admin What's New entry (per-setting jump link).</summary>
+public sealed record WhatsNewEntryDto(string Id, string Title, string? SettingKey, string RouteKind, string Version);
+
+/// <summary>One usage-counter row in the admin preview.</summary>
+public sealed record UsageCounterDto(string EventName, string Day, long Count);
+
+/// <summary>Local usage-statistics payload preview (what would be sent, verbatim).</summary>
+public sealed record UsagePreviewDto(
+    IReadOnlyList<UsageCounterDto> Events,
+    long GeneratedAt,
+    string PayloadJson);
+
+/// <summary>Usage event write body (opt-in counters).</summary>
+public sealed class UsageEventRequest
+{
+    public string Name { get; set; } = string.Empty;
+}
+
+/// <summary>Admin look-override write body.</summary>
+public sealed class TagLookOverrideRequest
+{
+    public string ItemId { get; set; } = string.Empty;
+
+    /// <summary>"item" (this item only) or "series" (the whole series subtree).</summary>
+    public string Scope { get; set; } = "item";
+
+    /// <summary>Opaque client look payload (layout/density/scale JSON the client interprets).</summary>
+    public string LookJson { get; set; } = string.Empty;
+}

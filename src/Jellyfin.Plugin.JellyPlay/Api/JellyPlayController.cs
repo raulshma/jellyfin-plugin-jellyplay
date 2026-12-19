@@ -38,15 +38,21 @@ public class JellyPlayController : JellyPlayControllerBase
     private readonly SettingsService _settings;
     private readonly Func<Configuration.PluginConfiguration> _config;
     private readonly Services.Recommendations.SimilarItemsProviderManager _similarItems;
+    private readonly Services.Arr.ArrBridgeService _arrBridge;
+    private readonly Services.Ops.BrandingService _branding;
 
     public JellyPlayController(
         SettingsService settings,
         Func<Configuration.PluginConfiguration> config,
-        Services.Recommendations.SimilarItemsProviderManager similarItems)
+        Services.Recommendations.SimilarItemsProviderManager similarItems,
+        Services.Arr.ArrBridgeService arrBridge,
+        Services.Ops.BrandingService branding)
     {
         _settings = settings;
         _config = config;
         _similarItems = similarItems;
+        _arrBridge = arrBridge;
+        _branding = branding;
     }
 
     /// <summary>The single bootstrap probe. Clients tolerate 404 (plugin absent) and feature-gate on the response.</summary>
@@ -56,7 +62,17 @@ public class JellyPlayController : JellyPlayControllerBase
     {
         var config = _config();
         var features = AllFeatures
-            .Where(f => FeatureAvailability.IsAvailable(f, config))
+            .Where(f => f switch
+            {
+                // DB-backed conditionals: the key advertises only once an
+                // enabled instance of the kind exists in arr_servers.
+                JellyPlayContract.Features.ArrBridge => _arrBridge.HasArrBridgeServers(),
+                JellyPlayContract.Features.Shoko => _arrBridge.HasShokoServers(),
+                // DB-backed like the arr kinds: branding advertises only once
+                // an admin enabled it with at least one override set.
+                JellyPlayContract.Features.Branding => _branding.HasBranding,
+                _ => FeatureAvailability.IsAvailable(f, config)
+            })
             .ToList();
 
         return JellyPlayResponses.Camel(new CapabilitiesResponse(

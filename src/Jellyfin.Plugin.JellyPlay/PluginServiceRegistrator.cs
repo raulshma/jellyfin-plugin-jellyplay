@@ -2,6 +2,7 @@ using System;
 using System.Net.Http;
 using Jellyfin.Plugin.JellyPlay.Realtime;
 using Jellyfin.Plugin.JellyPlay.Services.Admin;
+using Jellyfin.Plugin.JellyPlay.Services.Arr;
 using Jellyfin.Plugin.JellyPlay.Services.Anime;
 using Jellyfin.Plugin.JellyPlay.Services.Cache;
 using Jellyfin.Plugin.JellyPlay.Services.Events;
@@ -11,7 +12,11 @@ using Jellyfin.Plugin.JellyPlay.Services.Ratings;
 using Jellyfin.Plugin.JellyPlay.Services.Recommendations;
 using Jellyfin.Plugin.JellyPlay.Services.Rows;
 using Jellyfin.Plugin.JellyPlay.Services.Seerr;
+using Jellyfin.Plugin.JellyPlay.Services.Hidden;
+using Jellyfin.Plugin.JellyPlay.Services.Maintenance;
+using Jellyfin.Plugin.JellyPlay.Services.Social;
 using Jellyfin.Plugin.JellyPlay.Services.Settings;
+using Jellyfin.Plugin.JellyPlay.Services.Spoiler;
 using Jellyfin.Plugin.JellyPlay.Services.Transcodes;
 using Jellyfin.Plugin.JellyPlay.Services.UserData;
 using Jellyfin.Plugin.JellyPlay.Storage;
@@ -83,6 +88,20 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton(_ => new Func<Configuration.CacheConfig>(() => JellyPlayPlugin.Instance!.Configuration.Cache));
         serviceCollection.AddSingleton(_ => new Func<Configuration.RowsConfig>(() => JellyPlayPlugin.Instance!.Configuration.Rows));
         serviceCollection.AddSingleton(_ => new Func<Configuration.HeroConfig>(() => JellyPlayPlugin.Instance!.Configuration.Hero));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.SpoilerConfig>(() => JellyPlayPlugin.Instance!.Configuration.Spoiler));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.HiddenConfig>(() => JellyPlayPlugin.Instance!.Configuration.Hidden));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.VideoBookmarksConfig>(() => JellyPlayPlugin.Instance!.Configuration.VideoBookmarks));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.SocialConfig>(() => JellyPlayPlugin.Instance!.Configuration.Social));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.MaintenanceConfig>(() => JellyPlayPlugin.Instance!.Configuration.Maintenance));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.AutomationsConfig>(() => JellyPlayPlugin.Instance!.Configuration.Automations));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.MediaTagsConfig>(() => JellyPlayPlugin.Instance!.Configuration.MediaTags));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.TagSyncConfig>(() => JellyPlayPlugin.Instance!.Configuration.TagSync));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.CatchUpConfig>(() => JellyPlayPlugin.Instance!.Configuration.CatchUp));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.DtddConfig>(() => JellyPlayPlugin.Instance!.Configuration.Dtdd));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.WikidataConfig>(() => JellyPlayPlugin.Instance!.Configuration.Wikidata));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.ReviewsExtraConfig>(() => JellyPlayPlugin.Instance!.Configuration.ReviewsExtra));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.LeavingSoonConfig>(() => JellyPlayPlugin.Instance!.Configuration.LeavingSoon));
+        serviceCollection.AddSingleton(_ => new Func<Configuration.UsageStatsConfig>(() => JellyPlayPlugin.Instance!.Configuration.UsageStats));
 
         // Push notifications (plugin is the push server; fire-and-forget).
         // FcmTokenProvider mints OAuth2 tokens for the fcm transport from the
@@ -171,6 +190,17 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton(sp => Services.Seerr.SecretBox.LoadOrCreate(JellyPlayPlugin.Instance!.DataDirectory));
         serviceCollection.AddHostedService<SeerrProvisioningHostedService>();
 
+        // *arr bridge: encrypted server configs + path mappings,
+        // the pooled-client transport seam, and the catch-all proxy.
+        serviceCollection.AddSingleton<HttpClientArrSender>();
+        serviceCollection.AddSingleton<ArrSender>(sp =>
+        {
+            var impl = sp.GetRequiredService<HttpClientArrSender>();
+            return (request, cancellationToken) => impl.SendAsync(request, cancellationToken);
+        });
+        serviceCollection.AddSingleton<ArrBridgeService>();
+        serviceCollection.AddSingleton<ArrProxyService>();
+
         // Newsletter
         serviceCollection.AddSingleton<INewsletterSender, SmtpNewsletterSender>();
         serviceCollection.AddSingleton<NewsletterService>();
@@ -194,6 +224,86 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         // User data
         serviceCollection.AddSingleton<BookmarkService>();
         serviceCollection.AddSingleton<UserRatingsService>();
+        serviceCollection.AddSingleton<VideoBookmarkService>();
+
+        // Household social: reviews + activity feed state, the
+        // playback-stop sighting, and the favorite-save sighting.
+        serviceCollection.AddSingleton<SocialService>();
+        serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStopEventArgs>, PlaybackStoppedActivityConsumer>();
+        serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.UserDataSaveEventArgs>, UserDataSaveActivityConsumer>();
+
+        // Maintenance Mode: window service + 30s scheduler tick
+        // (startup crash recovery included) + the playback-start reminder.
+        serviceCollection.AddSingleton<MaintenanceService>();
+        serviceCollection.AddHostedService<MaintenanceScheduleService>();
+
+        // Seerr automations + arr progress/arrival: the automation
+        // service (playback hooks + daily tasks), the debounced scan trigger,
+        // queue progress reads, and the 15s import-pickup poller.
+        serviceCollection.AddSingleton<SeerrAutomationService>();
+        serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStopEventArgs>, AutoSeasonPlaybackStoppedEvent>();
+        serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackProgressEventArgs>, AutoMoviePlaybackProgressEvent>();
+        serviceCollection.AddHostedService<SeerrScanTriggerService>();
+        serviceCollection.AddSingleton<ArrProgressService>();
+        serviceCollection.AddSingleton<ArrArrivalService>();
+        serviceCollection.AddHostedService(sp => sp.GetRequiredService<ArrArrivalService>());
+        serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStartEventArgs>, MaintenancePlaybackStartedEvent>();
+
+        // Spoiler Guard: state service + blur cache, the S1E1
+        // playback hook, and the startup-filter middleware wrapping the host
+        // pipeline (skips /jellyplay/*; ADR-0001: MvcOptions never reaches
+        // the host, the startup filter is the interception seam).
+        serviceCollection.AddSingleton<SpoilerGuardService>();
+        serviceCollection.AddSingleton<ImageBlurService>();
+        serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStartEventArgs>, SpoilerPlaybackStartedEvent>();
+        serviceCollection.AddSingleton<Api.SpoilerGuardStartupFilter>();
+        serviceCollection.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter>(sp => sp.GetRequiredService<Api.SpoilerGuardStartupFilter>());
+
+        // Hidden Content: store service, the CW-on-resume playback
+        // hook, and the second startup-filter middleware (drops hidden items
+        // from GET payloads outside /jellyplay/*).
+        serviceCollection.AddSingleton<HiddenContentService>();
+        serviceCollection.AddScoped<IEventConsumer<global::MediaBrowser.Controller.Library.PlaybackStartEventArgs>, HiddenPlaybackStartedEvent>();
+        serviceCollection.AddSingleton<Api.HiddenContentStartupFilter>();
+        serviceCollection.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter>(sp => sp.GetRequiredService<Api.HiddenContentStartupFilter>());
+
+        // MDBList fetch/sync + tag syncs: quota-reserved cache
+        // warming, overwrite-guarded rating sync, *arr tag mirror, and
+        // audio-language tag mirror (daily tasks discover themselves).
+        serviceCollection.AddSingleton<Services.Ratings.MdblistSyncService>();
+        serviceCollection.AddSingleton<Services.Arr.ArrTagsSyncService>();
+        serviceCollection.AddSingleton<Services.Tags.AudioLanguageTagSyncService>();
+
+        // Catch Up: deck-action log service.
+        serviceCollection.AddSingleton<Services.CatchUp.CatchUpService>();
+
+        // AniList reviews + review translation.
+        serviceCollection.AddSingleton<Services.Reviews.AniListReviewsService>();
+        serviceCollection.AddSingleton<Services.Reviews.TranslationService>();
+
+        // Leaving Soon: Maintainerr/Reclaimerr snapshot + actions.
+        serviceCollection.AddSingleton<Services.LeavingSoon.LeavingSoonService>();
+
+        // Server ops: branding + asset middleware, cache epoch,
+        // usage counters, live-sessions fold.
+        serviceCollection.AddSingleton<Services.Ops.BrandingService>();
+        serviceCollection.AddSingleton<Services.Ops.CacheInvalidationService>();
+        serviceCollection.AddSingleton<Services.Ops.UsageEventCounterService>();
+        serviceCollection.AddSingleton<Services.Ops.ActiveSessionsService>();
+        serviceCollection.AddSingleton<Api.BrandingAssetStartupFilter>();
+        serviceCollection.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter>(sp => sp.GetRequiredService<Api.BrandingAssetStartupFilter>());
+
+        // Wikidata awards + chart ribbons.
+        serviceCollection.AddSingleton<Services.Ratings.WikidataAwardsService>();
+        serviceCollection.AddSingleton<Services.Ratings.AwardRibbonsService>();
+
+        // DoesTheDogDie: cached warnings + catalog proxy.
+        serviceCollection.AddSingleton<Services.Dtdd.DtddService>();
+
+        // Extended media tags: cache computation service + the
+        // library-change monitor keeping entries fresh between daily rebuilds.
+        serviceCollection.AddSingleton<Services.Tags.TagCacheService>();
+        serviceCollection.AddHostedService<Services.Tags.TagCacheMonitor>();
 
         // Transcodes
         serviceCollection.AddSingleton<TranscodeInsightsService>();
