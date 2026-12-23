@@ -4263,6 +4263,15 @@
         },
         {
             "ns": "prefs",
+            "key": "reader_pdf_scroll_mode",
+            "label": "Reader Pdf Scroll Mode",
+            "description": "",
+            "group": "Reader",
+            "valueType": "boolean",
+            "defaultValue": false
+        },
+        {
+            "ns": "prefs",
             "key": "reader_brightness_pct",
             "label": "Reader Brightness Pct",
             "description": "",
