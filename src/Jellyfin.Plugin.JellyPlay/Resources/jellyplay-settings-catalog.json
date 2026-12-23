@@ -4345,6 +4345,286 @@
         },
         {
             "ns": "prefs",
+            "key": "reader_comic_mode",
+            "label": "Reader Comic Mode",
+            "description": "",
+            "group": "Reader",
+            "valueType": "enum",
+            "defaultValue": "PAGED_LTR",
+            "options": [
+                "PAGED_LTR",
+                "PAGED_RTL",
+                "WEBTOON",
+                "WEBTOON_GAPS"
+            ],
+            "optionLabels": [
+                "Paged Ltr",
+                "Paged Rtl",
+                "Webtoon",
+                "Webtoon Gaps"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_auto_spread",
+            "label": "Reader Auto Spread",
+            "description": "",
+            "group": "Reader",
+            "valueType": "enum",
+            "defaultValue": "LANDSCAPE_ONLY",
+            "options": [
+                "OFF",
+                "LANDSCAPE_ONLY",
+                "ALWAYS"
+            ],
+            "optionLabels": [
+                "Off",
+                "Landscape Only",
+                "Always"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_cover_offset",
+            "label": "Reader Cover Offset",
+            "description": "",
+            "group": "Reader",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_gutter_shadow",
+            "label": "Reader Gutter Shadow",
+            "description": "",
+            "group": "Reader",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_split_wide_pages",
+            "label": "Reader Split Wide Pages",
+            "description": "",
+            "group": "Reader",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_auto_crop_borders",
+            "label": "Reader Auto Crop Borders",
+            "description": "",
+            "group": "Reader",
+            "valueType": "boolean",
+            "defaultValue": false
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_background",
+            "label": "Reader Background",
+            "description": "",
+            "group": "Reader",
+            "valueType": "enum",
+            "defaultValue": "BLACK",
+            "options": [
+                "BLACK",
+                "DARK_GRAY",
+                "WHITE",
+                "AUTO"
+            ],
+            "optionLabels": [
+                "Black",
+                "Dark Gray",
+                "White",
+                "Auto"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_color_filter",
+            "label": "Reader Color Filter",
+            "description": "",
+            "group": "Reader",
+            "valueType": "enum",
+            "defaultValue": "NONE",
+            "options": [
+                "NONE",
+                "GRAYSCALE",
+                "SEPIA",
+                "INVERT",
+                "CUSTOM"
+            ],
+            "optionLabels": [
+                "None",
+                "Grayscale",
+                "Sepia",
+                "Invert",
+                "Custom"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_color_warmth",
+            "label": "Reader Color Warmth",
+            "description": "",
+            "group": "Reader",
+            "valueType": "number",
+            "defaultValue": 0,
+            "min": 0.0,
+            "max": 100.0
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_color_contrast",
+            "label": "Reader Color Contrast",
+            "description": "",
+            "group": "Reader",
+            "valueType": "number",
+            "defaultValue": 100,
+            "min": 50.0,
+            "max": 150.0
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_tap_zone_preset",
+            "label": "Reader Tap Zone Preset",
+            "description": "",
+            "group": "Reader",
+            "valueType": "enum",
+            "defaultValue": "L_SHAPED",
+            "options": [
+                "L_SHAPED",
+                "EDGE",
+                "KINDLISH",
+                "LEFT_HANDED",
+                "DISABLED"
+            ],
+            "optionLabels": [
+                "L Shaped",
+                "Edge",
+                "Kindlish",
+                "Left Handed",
+                "Disabled"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_invert_tap_zones",
+            "label": "Reader Invert Tap Zones",
+            "description": "",
+            "group": "Reader",
+            "valueType": "boolean",
+            "defaultValue": false
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_pan_to_turn_page",
+            "label": "Reader Pan To Turn Page",
+            "description": "",
+            "group": "Reader",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_webtoon_side_padding_pct",
+            "label": "Reader Webtoon Side Padding Pct",
+            "description": "",
+            "group": "Reader",
+            "valueType": "number",
+            "defaultValue": 0,
+            "min": 0.0,
+            "max": 35.0
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_webtoon_gap_dp",
+            "label": "Reader Webtoon Gap Dp",
+            "description": "",
+            "group": "Reader",
+            "valueType": "number",
+            "defaultValue": 8,
+            "min": 0.0,
+            "max": 24.0
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_webtoon_disable_zoom_out",
+            "label": "Reader Webtoon Disable Zoom Out",
+            "description": "",
+            "group": "Reader",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_orientation_lock",
+            "label": "Reader Orientation Lock",
+            "description": "",
+            "group": "Reader",
+            "valueType": "enum",
+            "defaultValue": "FREE",
+            "options": [
+                "FREE",
+                "PORTRAIT",
+                "LANDSCAPE"
+            ],
+            "optionLabels": [
+                "Free",
+                "Portrait",
+                "Landscape"
+            ]
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_keep_screen_on",
+            "label": "Reader Keep Screen On",
+            "description": "",
+            "group": "Reader",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_auto_mark_read",
+            "label": "Reader Auto Mark Read",
+            "description": "",
+            "group": "Reader",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_auto_mark_read_threshold_pct",
+            "label": "Reader Auto Mark Read Threshold Pct",
+            "description": "",
+            "group": "Reader",
+            "valueType": "number",
+            "defaultValue": 95,
+            "min": 50.0,
+            "max": 100.0
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_show_chapter_transition",
+            "label": "Reader Show Chapter Transition",
+            "description": "",
+            "group": "Reader",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
+            "key": "reader_preload_next_chapter",
+            "label": "Reader Preload Next Chapter",
+            "description": "",
+            "group": "Reader",
+            "valueType": "boolean",
+            "defaultValue": true
+        },
+        {
+            "ns": "prefs",
             "key": "reader_per_book_appearance",
             "label": "Reader Per Book Appearance",
             "description": "",
