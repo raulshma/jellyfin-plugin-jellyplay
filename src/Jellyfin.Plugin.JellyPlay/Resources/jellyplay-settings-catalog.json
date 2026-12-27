@@ -5314,6 +5314,14 @@
         },
         {
             "ns": "prefs",
+            "key": "local_library_view_prefs",
+            "label": "Local Library View Prefs",
+            "description": "",
+            "group": "Library",
+            "valueType": "string"
+        },
+        {
+            "ns": "prefs",
             "key": "wifi_only_downloads",
             "label": "Wifi Only Downloads",
             "description": "",
