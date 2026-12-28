@@ -4363,12 +4363,14 @@
             "options": [
                 "PAGED_LTR",
                 "PAGED_RTL",
+                "PAGED_VERTICAL",
                 "WEBTOON",
                 "WEBTOON_GAPS"
             ],
             "optionLabels": [
                 "Paged Ltr",
                 "Paged Rtl",
+                "Paged Vertical",
                 "Webtoon",
                 "Webtoon Gaps"
             ]
@@ -4507,6 +4509,10 @@
                 "EDGE",
                 "KINDLISH",
                 "LEFT_HANDED",
+                "SIDES",
+                "FRAME",
+                "CORNER",
+                "BOOK",
                 "DISABLED"
             ],
             "optionLabels": [
@@ -4514,6 +4520,10 @@
                 "Edge",
                 "Kindlish",
                 "Left Handed",
+                "Sides",
+                "Frame",
+                "Corner",
+                "Book",
                 "Disabled"
             ]
         },
@@ -4577,12 +4587,18 @@
             "options": [
                 "FREE",
                 "PORTRAIT",
-                "LANDSCAPE"
+                "LANDSCAPE",
+                "LOCKED_PORTRAIT",
+                "LOCKED_LANDSCAPE",
+                "REVERSE_PORTRAIT"
             ],
             "optionLabels": [
                 "Free",
                 "Portrait",
-                "Landscape"
+                "Landscape",
+                "Locked Portrait",
+                "Locked Landscape",
+                "Reverse Portrait"
             ]
         },
         {
